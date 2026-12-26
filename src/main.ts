@@ -1,3 +1,4 @@
+import { syncOliShift } from './oli/shift';
 import './pet.css';
 import { copyTextToClipboard as copyPlainTextToClipboard } from './clipboardText';
 import type { PadPoint } from './trackpad';
@@ -9137,6 +9138,16 @@ function syncMenuUI(): void {
     !visitCoopLoadingGame &&
     !draggingNow &&
     !peekingNow;
+
+  syncOliShift({
+    changed: breedChanged, enabled: allowHandover && isTauriRuntime && !isWin7Ulw,
+    old: prevCatSkin, next: activeCat, layout: kbLayout, orientation: kbOrient,
+    white: settings.whiteKeyboard === true, zh: getActiveLocale().toLowerCase().startsWith('zh'),
+    standard: id => !isPurrMutedCharacter(id) && !isActiveOpenCharacter(id),
+    valid: () => settings.catBreed === nextCatId && settings.laoWuHandover !== false &&
+      !privacyActive && !treatModeActive && !tailPickerOpen && !cafeModeActive && !isPianoActiveOrLoading() &&
+      !fishingSnapshot.active && !activeVisitCoopGame && !visitCoopLoadingGame && currentPeekEdge === 'none',
+  });
 
   engine?.setCatAppearance(nextCatId, activeCat);
   const nextIsOpenChar = isActiveOpenCharacter(nextCatId);

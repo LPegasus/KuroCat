@@ -1,3 +1,4 @@
+import { isOli } from './oli/identity';
 import './style.css';
 import douyinFollowQrUrl from './assets/douyin-follow-qr.png';
 import { copyTextToClipboard } from './clipboardText';
@@ -1460,8 +1461,8 @@ function syncAppearanceSubtabs(): void {
   });
   importedSkinsWrapMenuEl?.classList.toggle('hidden', !showingAdopted);
   builtinBreedsWrapEl?.classList.toggle('hidden', showingAdopted);
-  breedHandoverDividerEl?.classList.toggle('hidden', showingAdopted);
-  breedHandoverRowEl?.classList.toggle('hidden', showingAdopted);
+  breedHandoverDividerEl?.classList.toggle('hidden', showingAdopted && !isOli(settings.catBreed));
+  breedHandoverRowEl?.classList.toggle('hidden', showingAdopted && !isOli(settings.catBreed));
 
   const plazaCount = getCompatiblePlazaAccessoryCount();
   const isNaiwa = settings.catBreed === 'naiwa';
