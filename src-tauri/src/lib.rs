@@ -1486,10 +1486,10 @@ pub struct AppState {
 /// transparent click-through overlay window does not collapse to 1-7 FPS when maximized DirectX /
 /// CAD windows (e.g. AutoCAD 2020) are in the foreground on Windows 10/11 (#185), alongside
 /// lean single-raster-thread, 1 MB disk-cache cap, spare-renderer/spellcheck/autofill suppression,
-/// and V8 size-optimized heap switches (`--js-flags="--max-old-space-size=40 --optimize-for-size"`).
+/// and V8 size-optimized heap switches (`--js-flags="--max-old-space-size=128 --optimize-for-size"`).
 /// IMPORTANT: Must match `src-tauri/tauri.conf.json`'s `additionalBrowserArgs` byte-for-byte;
 /// otherwise Windows WebView2 rejects creating the 2nd ("menu") window with HRESULT 0x8007139F.
-pub(crate) const WEBVIEW_BROWSER_ARGS: &str = "--autoplay-policy=no-user-gesture-required --disable-background-networking --disable-sync --disable-extensions --disable-gpu-shader-disk-cache --disable-component-update --disable-default-apps --disable-domain-reliability --disable-speech-api --disable-print-preview --disable-metrics --disable-metrics-reporting --disable-breakpad --no-pings --renderer-process-limit=1 --num-raster-threads=1 --disk-cache-size=1048576 --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-features=Translate,BackForwardCache,MediaRouter,OptimizationHints,CalculateNativeWinOcclusion,SpareRendererForSitePerProcess,SpellCheck,AutofillServerCommunication,AudioServiceOutOfProcess,GlobalMediaControls,HardwareMediaKeyHandling,MediaSessionService,PictureInPicture,LiveCaption,HeavyAdIntervention,InterestFeedContentSuggestions,OptimizationTargetPrediction --js-flags=\"--max-old-space-size=40 --optimize-for-size\"";
+pub(crate) const WEBVIEW_BROWSER_ARGS: &str = env!("KURO_PET_BROWSER_ARGS");
 
 const SIDE_MENU_IDLE_DESTROY_SECS: u64 = 10;
 
@@ -12604,7 +12604,11 @@ fn win_try_acquire_named_mutex(name: &str) -> Result<usize, bool> {
 }
 
 #[cfg(windows)]
+mod oli;
+
+#[cfg(windows)]
 fn win_signal_existing_instance() {
+    if oli::signal_preset() { return; }
     use windows_sys::Win32::Foundation::CloseHandle;
     use windows_sys::Win32::System::Threading::{OpenEventW, SetEvent};
 
@@ -12625,6 +12629,7 @@ fn win_signal_existing_instance() {
 
 #[cfg(windows)]
 fn win_start_single_instance_wake_listener(app: AppHandle) {
+    if oli::oli_launcher().is_some() { return oli::start_preset_listener(app); }
     use windows_sys::Win32::Foundation::CloseHandle;
     use windows_sys::Win32::System::Threading::WaitForSingleObject;
 
@@ -13184,6 +13189,11 @@ pub fn run() {
     let mut initial_wardrobe = wardrobe::load_wardrobe_state();
     let dropin_updated_settings =
         wardrobe::ingest_dropin_packs(&mut initial_wardrobe, &mut initial_settings);
+    #[cfg(windows)]
+    let dropin_updated_settings = oli::prepare_profile(
+        &mut initial_settings, &mut initial_wardrobe, is_first_run,
+        !handoff.waited_for_prev && !unlock_requested, dropin_updated_settings,
+    );
     // Win7 ULW fresh installs default to lightweight 2D while allowing users to switch to 3D anytime.
     #[cfg(windows)]
     let win7_defaulted_2d = if is_first_run && win_needs_win7_ulw() {
@@ -13920,7 +13930,7 @@ pub fn run() {
             }
 
             #[cfg(windows)]
-            {
+            if oli::oli_launcher().is_none() {
                 let sync_handle = app.handle().clone();
                 let _ = std::thread::Builder::new()
                     .name("kuro-autostart-sync".to_string())
@@ -15521,7 +15531,7 @@ mod side_menu_layout_tests {
             "SpareRendererForSitePerProcess",
             "SpellCheck",
             "AutofillServerCommunication",
-            "--js-flags=\"--max-old-space-size=40 --optimize-for-size\"",
+            "--js-flags=\"--max-old-space-size=128 --optimize-for-size\"",
         ] {
             assert!(
                 main_args.contains(required_flag),
@@ -15556,7 +15566,7 @@ mod side_menu_layout_tests {
             assert!(
                 parsed
                     .iter()
-                    .any(|a| a == "--js-flags=--max-old-space-size=40 --optimize-for-size"),
+                    .any(|a| a == "--js-flags=--max-old-space-size=128 --optimize-for-size"),
                 "CommandLineToArgvW must decode --js-flags into one combined V8 flag string; got: {parsed:?}"
             );
             assert!(

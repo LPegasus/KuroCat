@@ -20,6 +20,7 @@ win7 = ["tauri/custom-protocol"]
 kylin-v10 = []
 
 [build-dependencies]
+serde_json = "1"
 cc = "1"
 tauri-build = { version = "2", features = [] }
 
