@@ -775,6 +775,7 @@ export class TwoBoneIKSolver {
     targetWorld: THREE.Vector3,
     poleWorld: THREE.Vector3,
     maxReachFraction = 0.988,
+    exactContact = false,
   ): number {
     const upperRest = rig.restPoses.get(arm.upperArm);
     const lowerRest = rig.restPoses.get(arm.lowerArm);
@@ -805,7 +806,7 @@ export class TwoBoneIKSolver {
     // Soft knee compression near max extension so elbow doesn't pop stiffly straight
     let d = rawDist;
     const softStart = maxDist * 0.90;
-    if (d > softStart) {
+    if (!exactContact && d > softStart) {
       const over = d - softStart;
       const room = maxDist - softStart;
       d = softStart + room * (1 - Math.exp(-over / Math.max(1e-4, room)));

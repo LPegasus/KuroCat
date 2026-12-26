@@ -1,4 +1,7 @@
 import * as THREE from 'three';
+import { isOli3d } from './oli/identity';
+import { OliTyping } from './oli/3d/typing';
+import { overheadBlend } from './oli/3d/gaze';
 import {
   isNonCatBreedId,
   resolveCatContour,
@@ -2218,6 +2221,12 @@ export class KuroCatEngine3D {
   // Pluggable 3D character adapters (Naiwa Frog — lazy-loaded on demand so cat users pay 0 JS/VRAM)
   private readonly customAdapters: Partial<Record<'naiwa', Character3DAdapter>> = {};
   private activeCustomAdapter: Character3DAdapter | null = null;
+  private oliTyping?: OliTyping;
+
+  private get oli(): OliTyping | undefined {
+    return this.oliTyping?.adapter === this.activeCustomAdapter ? this.oliTyping : undefined;
+  }
+
   private purrAllowed = true;
   private plazaCustomAdapter: Character3DAdapter | null = null;
   private plazaCustomInput: CustomCharacter3DInput | null = null;
@@ -5254,6 +5263,8 @@ export class KuroCatEngine3D {
       return;
     }
 
+    this.oliTyping?.reset();
+    this.oliTyping = undefined;
     this.plazaCustomSig = nextSig;
     this.plazaCustomInput = spec;
     this.plazaCustomLoadToken += 1;
@@ -5284,6 +5295,7 @@ export class KuroCatEngine3D {
     const mountCreated = (created: Character3DAdapter) => {
       this.instrumentCustomAdapterPoseHooks(created);
       this.plazaCustomAdapter = created;
+      if (spec.kind === 'glb_3d' && isOli3d(spec.id)) this.oliTyping = new OliTyping(this.desk, created);
       this.scene.add(created.root);
 
       if (this.currentSkin?.id !== 'naiwa') {
@@ -5384,6 +5396,7 @@ export class KuroCatEngine3D {
     if (this.film) this.releaseCastHandover();
     this.currentSkin = skin;
     if (skin.id === 'naiwa') {
+      this.oliTyping?.reset();
       if (this.plazaCustomAdapter) {
         this.plazaCustomAdapter.setVisible(false);
       }
@@ -6787,6 +6800,7 @@ export class KuroCatEngine3D {
   }
 
   public setKeyboardConfig(layout: KeyboardLayoutId, orient: KeyboardOrientation, white = false): void {
+    this.oliTyping?.reset();
     this.desk.rebuildBoard(layout, orient, white);
     this.syncDeskFloorShadows();
     this.paws.L.keyId = null;
@@ -6906,6 +6920,7 @@ export class KuroCatEngine3D {
     this.privacyMode = active;
     this.desk.syncPrivacyLabel(this.currentSkin?.id === 'dafeiyu');
     if (active) {
+      this.oliTyping?.reset();
       if (this.isHandoverActive()) this.cancelHandover();
       this.desk.releaseAllKeys();
       this.paws.L.down = false;
@@ -7901,8 +7916,9 @@ export class KuroCatEngine3D {
 
     const impulseScale = (synthetic ? 0.42 : 1.0) * this.getSmallStageAtten();
 
+    const oli = this.oli;
     const useTail =
-      this.currentSkin?.id === 'naiwa' || Math.abs(this.coTypeBoardOffsetX || 0) > 0.05
+      oli || this.currentSkin?.id === 'naiwa' || Math.abs(this.coTypeBoardOffsetX || 0) > 0.05
         ? false
         : this.tailKeyMode === 'custom'
           ? this.tailKeyIdSet.has(k.spec.id)
@@ -7928,22 +7944,28 @@ export class KuroCatEngine3D {
       // Maintain a real drag until the button is released.
       if (k.x < splitX && !this.leftMouseDown && !this.rightMouseDown) this.lastMouse = -100;
     }
-    const mousingNow = this.isMousing();
+    if (oli && Math.abs(this.coTypeBoardOffsetX || 0) < 0.05) splitX = oli.split(k.spec.id, splitX);
+    const mousingNow = !oli && this.isMousing();
     const isLeftSideScreen = k.x < splitX;
     const pawKey: 'L' | 'R' = mousingNow ? 'R' : isLeftSideScreen ? 'L' : 'R';
     const paw = this.paws[pawKey];
-    paw.from.copy(paw.pos);
-    paw.keyId = k.spec.id;
-    paw.t0 = this.elapsed;
-    paw.lastActive = this.elapsed;
-    const keyWorld = this.desk.pawKeyTopWorld(k.spec.id, paw.side, this.tmpV1);
-    paw.dur = clamp(paw.pos.distanceTo(keyWorld) * 0.085, 0.060, 0.095);
-    paw.down = true;
-    this.desk.setKeyDown(k.spec.id, true);
+    let keyWorld: THREE.Vector3 | undefined;
+    if (oli) {
+      oli.press(paw, k.spec.id, this.elapsed);
+    } else {
+      paw.from.copy(paw.pos);
+      paw.keyId = k.spec.id;
+      paw.t0 = this.elapsed;
+      paw.lastActive = this.elapsed;
+      keyWorld = this.desk.pawKeyTopWorld(k.spec.id, paw.side, this.tmpV1);
+      paw.dur = clamp(paw.pos.distanceTo(keyWorld) * 0.085, 0.060, 0.095);
+      paw.down = true;
+      this.desk.setKeyDown(k.spec.id, true);
+    }
 
     this.sSquash.kick(0.32 * impulseScale);
     this.sPitch.kick(0.75 * impulseScale);
-    this.activeCustomAdapter?.onKeyDown?.(keyWorld, paw.side, false);
+    if (keyWorld) this.activeCustomAdapter?.onKeyDown?.(keyWorld, paw.side, false);
     this.nameTag3d.onTypingImpulse(paw.side);
     if (this.christmasScarf3d && this.isChristmasScarfRenderedNow()) {
       this.christmasScarf3d.kickImpulse(paw.side * 0.65, 0.52);
@@ -7960,9 +7982,13 @@ export class KuroCatEngine3D {
     if (this.tailTap.keyId === k.spec.id) {
       this.tailTap.down = false;
     }
-    this.desk.setKeyDown(k.spec.id, false);
-    if (this.paws.L.keyId === k.spec.id) this.paws.L.down = false;
-    if (this.paws.R.keyId === k.spec.id) this.paws.R.down = false;
+    if (this.oli) {
+      this.oli.release(k.spec.id);
+    } else {
+      this.desk.setKeyDown(k.spec.id, false);
+      if (this.paws.L.keyId === k.spec.id) this.paws.L.down = false;
+      if (this.paws.R.keyId === k.spec.id) this.paws.R.down = false;
+    }
     for (const p of this.popups) {
       if (p.keyId === k.spec.id && p.upAt === null) p.upAt = this.elapsed;
     }
@@ -8371,6 +8397,7 @@ export class KuroCatEngine3D {
   public setDeskPeripheralsHidden(hidden: boolean): void {
     this.deskPeripheralsHidden = hidden;
     if (hidden) {
+      this.oliTyping?.reset();
       this.paws.L.down = false;
       this.paws.R.down = false;
       this.lastKey = -100;
@@ -8428,6 +8455,7 @@ export class KuroCatEngine3D {
       this.pendingExternalCustomAdapterUpdate = false;
     }
     if (hook) {
+      this.oliTyping?.reset();
       this.petting = false;
       this.petUntil = -100;
       this.chinUntil = -100;
@@ -10521,7 +10549,9 @@ export class KuroCatEngine3D {
     this.squintAmt += ((anyCozySquint ? 1 : 0) - this.squintAmt) * approach(boopActive ? 32 : 12, dt);
 
     // 3) Keyboard & cordless mouse / drawing tablet update (smoothly slides away & hides in Edge Peek Mode!)
-    const mousing = this.isMousing();
+    const oli = this.oli;
+    oli?.advance(t);
+    const mousing = this.isMousing() && !(oli?.active(this.paws.L) && this.paws.L.down);
     const deskHopY = this.sDeskHop.step(0, dt);
     if (this.privacyClose > 0.01 || this.privacyMode) {
       this.desk.syncPrivacyLabel(this.currentSkin?.id === 'dafeiyu');
@@ -10890,6 +10920,11 @@ export class KuroCatEngine3D {
         gx = mix(screenGx, localGx, localBlend);
         gy = mix(screenGy, localGy, localBlend);
       }
+    }
+    if (oli && this.eyeGazeMode === 'screen') {
+      const overhead = overheadBlend(eyeDx, eyeDy);
+      gy = mix(gy, Math.max(gy, localGy), overhead);
+      gx = mix(gx, localGx, overhead);
     }
     const lookCursor = t - this.cursorActiveAt < 2.5;
 
@@ -11691,6 +11726,7 @@ export class KuroCatEngine3D {
     // 9) Sleek Unified KuroCat Arms + Cozy Tucked Idle Belly Paws + Privacy Eye-Cover / Gamepad / Scruff / Edge-Peek Grip / Groom / Stretch / Knead!
     this.headMount.updateMatrixWorld(false);
     const privacyCover = smoothstep(0.05, 0.92, this.privacyClose) * peekCalm;
+    const keyActive = (paw: PawTrack3D) => Boolean(paw.keyId && (paw.down || t - paw.t0 < 0.52 || oli?.active(paw)));
     const updatePaw = (paw: PawTrack3D, isLeft: boolean) => {
       const activeForPrivacy = this.privacyClose > 0.05 && peek < 0.25;
       const activeForTreat =
@@ -11715,7 +11751,7 @@ export class KuroCatEngine3D {
         !activeForPrivacy &&
         !activeForTreat &&
         !gamepadHolding &&
-        Boolean(paw.keyId && (paw.down || t - paw.t0 < 0.52)) &&
+        keyActive(paw) &&
         !this.asleep &&
         !this.privacyMode &&
         scruff < 0.12 &&
@@ -12108,7 +12144,9 @@ export class KuroCatEngine3D {
         return;
       }
       if (activeForKey && paw.keyId) {
-        const kt = this.desk.pawKeyTopWorld(paw.keyId, paw.side, this.tmpV1);
+        const kt = oli?.active(paw)
+          ? this.desk.keyTopWorld(paw.keyId, this.tmpV1)
+          : this.desk.pawKeyTopWorld(paw.keyId, paw.side, this.tmpV1);
         if (paw.down) {
           const u = clamp((t - paw.t0) / paw.dur, 0, 1);
           paw.pos.lerpVectors(paw.from, kt, smoothstep(0, 1, u));
@@ -12395,8 +12433,8 @@ export class KuroCatEngine3D {
 
       fs.leftPawWorld.copy(this.paws.L.pos);
       fs.rightPawWorld.copy(this.paws.R.pos);
-      const lKeyAct = Boolean(this.paws.L.keyId && (this.paws.L.down || t - this.paws.L.t0 < 0.52));
-      const rKeyAct = Boolean(this.paws.R.keyId && (this.paws.R.down || t - this.paws.R.t0 < 0.52));
+      const lKeyAct = keyActive(this.paws.L);
+      const rKeyAct = keyActive(this.paws.R);
       fs.leftPawActive = lKeyAct || mousing || gamepadHolding;
       fs.rightPawActive = rKeyAct || gamepadHolding;
       fs.leftPawDown = this.paws.L.down;

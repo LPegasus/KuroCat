@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { isOli3d } from './oli/identity';
+import { OliPose } from './oli/3d/pose';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type {
   Character3DAdapter,
@@ -716,6 +718,7 @@ export class PlazaGlb3DAdapter implements Character3DAdapter {
   private readonly headRotator = new CharacterSpaceBoneRotator();
 
   private loadedScene: THREE.Group | null = null;
+  private oli?: OliPose;
   private humanoidRig: GlbHumanoidRig | null = null;
   private mixer: THREE.AnimationMixer | null = null;
   private readonly proceduralBaseQuats = new Map<THREE.Bone, THREE.Quaternion>();
@@ -842,6 +845,7 @@ export class PlazaGlb3DAdapter implements Character3DAdapter {
       }
 
       this.loadedScene = scene;
+      if (isOli3d(this.id)) this.oli = new OliPose(scene);
       this.modelHolder.add(scene);
 
       if (gltf.animations && gltf.animations.length > 0) {
@@ -957,12 +961,22 @@ export class PlazaGlb3DAdapter implements Character3DAdapter {
     const maxArmReach = Math.max(0.12, (arm.upperLen + arm.lowerLen) * worldScale);
     const clampedTarget = targetWorld.clone().sub(this.tmpShoulderW);
     const dist = clampedTarget.length();
-    if (dist > maxArmReach * 0.94 && dist > 1e-4) {
+    const contact = this.oli?.contact(sideSign);
+    if (contact) {
+      this.oli?.reach(arm, dist, maxArmReach, blendWeight);
+    } else if (dist > maxArmReach * 0.94 && dist > 1e-4) {
       clampedTarget.multiplyScalar((maxArmReach * 0.94) / dist);
     }
     clampedTarget.add(this.tmpShoulderW);
 
-    if (chinPole) {
+    if (contact) {
+      // Fold the elbow back alongside the ribcage.
+      this.tmpPoleW.set(
+        this.tmpShoulderW.x + sideSign * 0.29,
+        this.tmpShoulderW.y - 0.22,
+        this.tmpShoulderW.z - 0.55,
+      );
+    } else if (chinPole) {
       // Natural downward-outward elbow pole for chin-resting pondering pose
       this.tmpPoleW.set(
         this.tmpShoulderW.x + sideSign * 0.36,
@@ -978,7 +992,7 @@ export class PlazaGlb3DAdapter implements Character3DAdapter {
       );
     }
 
-    this.ikSolver.solve(rig, arm, clampedTarget, this.tmpPoleW, 0.96);
+    this.ikSolver.solve(rig, arm, clampedTarget, this.tmpPoleW, contact ? 0.99 : 0.96, contact);
 
     if (blendWeight < 0.995) {
       this.tmpUpperPost.copy(arm.upperArm.quaternion);
@@ -987,10 +1001,12 @@ export class PlazaGlb3DAdapter implements Character3DAdapter {
       arm.lowerArm.quaternion.copy(this.tmpLowerPre).slerp(this.tmpLowerPost, blendWeight);
       arm.upperArm.updateMatrixWorld(true);
     }
+    if (contact) this.oli?.alignPad(arm, targetWorld.x - this.tmpShoulderW.x, blendWeight);
   }
 
   public update(state: Character3DFrameState): void {
     if (!this.visible || !this.ready || this.disposed) return;
+    this.oli?.beginFrame(state, this.humanoidRig);
 
     const dt = Math.min(0.05, Math.max(0.001, state.dt));
     const now = performance.now();
@@ -1029,6 +1045,7 @@ export class PlazaGlb3DAdapter implements Character3DAdapter {
     }
 
     const isMousing =
+      (!this.oli || state.leftPawMode !== 'key') &&
       (state.leftPawMode === 'mouse' || state.mouseActive) &&
       state.sleepAmt < 0.4 &&
       state.privacyAmt < 0.25 &&
@@ -1042,11 +1059,12 @@ export class PlazaGlb3DAdapter implements Character3DAdapter {
     this.mousePress += ((mouseClickWanted ? 1 : 0) - this.mousePress) * approach(28, dt);
     if (this.mousePress < 0.002 && !mouseClickWanted) this.mousePress = 0;
 
-    const leftKeyActive =
-      !isMousing &&
-      (state.leftPawDown || state.leftPawMode === 'key' || now < this.leftKickUntil);
-    const rightKeyActive =
-      state.rightPawDown || state.rightPawMode === 'key' || now < this.rightKickUntil;
+    const leftKeyActive = this.oli
+      ? state.leftPawMode === 'key'
+      : !isMousing && (state.leftPawDown || state.leftPawMode === 'key' || now < this.leftKickUntil);
+    const rightKeyActive = this.oli
+      ? state.rightPawMode === 'key'
+      : state.rightPawDown || state.rightPawMode === 'key' || now < this.rightKickUntil;
 
     const rise = Math.min(1, dt * 32);
     const fall = Math.min(1, dt * 14);
@@ -1098,19 +1116,22 @@ export class PlazaGlb3DAdapter implements Character3DAdapter {
         (0.065 + Math.sin(thinkPhase) * 0.02) * holderThinkTilt,
     );
 
+    this.oli?.lean(this.modelHolder, state, dt);
+
     // Humanoid head gaze & 2-bone arm IK for real mouse grip + key pressing + thinking chin-lift
     if (this.humanoidRig) {
       this.root.updateMatrixWorld(true);
 
       const head = this.humanoidRig.bones.head;
       if (head) {
-        const pitchX =
+        const basePitch =
           clampNum(-state.lookY * 0.22, -0.32, 0.32) + state.sleepAmt * 0.2 + mb * 0.04 - 0.08 * ta;
         const yawY =
           clampNum(state.lookX * 0.34, -0.45, 0.45) +
           mb * 0.08 +
           (-0.1 + Math.sin(thinkPhase * 0.5) * 0.06) * ta;
         const rollZ = (0.11 + Math.sin(thinkPhase) * 0.032) * ta;
+        const pitchX = this.oli?.headPitch(state, mb, basePitch, yawY, rollZ) ?? basePitch;
         this.headRotator.apply(this.humanoidRig, this.modelHolder, head, pitchX, yawY, rollZ, true);
       }
 
@@ -1129,7 +1150,9 @@ export class PlazaGlb3DAdapter implements Character3DAdapter {
       if (this.rightArmIkWeight < 0.004 && !wantRightIk) this.rightArmIkWeight = 0;
 
       if (leftArm) {
-        if (wantLeftIk) {
+        if (this.oli?.pin(-1, state, this.humanoidRig, leftArm, this.leftTargetSmooth, wantLeftIk)) {
+          this.leftArmIkWeight = 1;
+        } else if (wantLeftIk) {
           this.tmpTargetW.copy(state.leftPawWorld);
           if (isMousing) {
             this.tmpTargetW.y += 0.02 - this.mousePress * 0.045;
@@ -1146,7 +1169,9 @@ export class PlazaGlb3DAdapter implements Character3DAdapter {
       }
 
       if (rightArm) {
-        if (wantRightIk) {
+        if (this.oli?.pin(1, state, this.humanoidRig, rightArm, this.rightTargetSmooth, wantRightIk)) {
+          this.rightArmIkWeight = 1;
+        } else if (wantRightIk) {
           if (rightKeyActive) {
             this.tmpTargetW.copy(state.rightPawWorld);
             this.tmpTargetW.y += 0.03 - this.rightTap * 0.04;
@@ -1241,6 +1266,7 @@ export class PlazaGlb3DAdapter implements Character3DAdapter {
     }
     this.proceduralBaseQuats.clear();
     this.framingBounds = null;
+    this.oli = undefined;
     this.lights.dispose();
     if (this.loadedScene) {
       disposeGlbObject(this.loadedScene);
