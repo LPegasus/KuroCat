@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict';
+import { after, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { createServer } from 'vite';
+
+const vite = await createServer({
+  root: fileURLToPath(new URL('../../../', import.meta.url)),
+  configFile: false,
+  optimizeDeps: { noDiscovery: true, include: [] },
+  server: { middlewareMode: true, ws: false },
+});
+after(() => vite.close());
+const { getKeyboardLayout } = await vite.ssrLoadModule('/src/keyboardLayout.ts');
+const { OliRig2D } = await vite.ssrLoadModule('/src/oli/2d/rig.ts');
+const { OliFinger2D } = await vite.ssrLoadModule('/src/oli/2d/paws.ts');
+
+function keyboard(id = '108') {
+  return {
+    now: 60, layout: getKeyboardLayout(id), tilt: .08, yOffset: 2,
+    visible: true, peek: 0, rgb: false, animations: new Map(),
+    held: () => undefined, project: (u, r) => ({ x: u * 16, y: r * 12 }),
+  };
+}
+
+const state = { privacyMode: false, scruffAmount: 0, sleepAmount: 0 };
+const dizzy = { amount: 1, phase: .2, halo: 1.7 };
+const idle = { amount: 0, phase: 0, halo: 0 };
+
+// Record the actual wrist-to-toe transform. Use an identity viewport so that
+// its output and the computed key face can be compared in logical pixels.
+function recorder() {
+  const identity = { inverse() { return this; }, multiply() { return this; }, transformPoint: p => p };
+  return {
+    getTransform: () => identity,
+    save() {}, restore() {}, drawImage() {},
+    transform(a, b, c, d, e, f) {
+      this.pad = (x, y) => ({ x: a * x + c * y + e, y: b * x + d * y + f });
+    },
+  };
+}
+
+for (const layout of ['65', '98', '108', 'macbook']) {
+  test(layout + ' aligns the pad with the pressed cap, including fractional and tall keys', () => {
+    const ctx = recorder();
+    const frame = keyboard(layout);
+    for (const key of frame.layout.keys) {
+      if (!key.vkCodes.length) continue;
+      const rig = new OliRig2D();
+      const u = key.uStart + key.uWidth / 2;
+      const row = (key.rowY ?? key.row) + (key.rowSpan ?? 1) / 2;
+      const side = rig.hit(key, 0, layout, false, (u - frame.layout.totalUnits / 2) * 16);
+      const anim = { pressAmount: 0 };
+      frame.animations.set(key.id, anim);
+      rig.beginFrame(ctx, { ...state }, frame, idle);
+      assert.equal(rig[side].reach, 1, key.id);
+      assert.ok(anim.pressAmount > .14, key.id);
+      rig.drawPaw(ctx, {}, 256, side);
+      const pad = side === 'left' ? ctx.pad(268, 922) : ctx.pad(752, 931);
+      const travel = anim.pressAmount * 2 - .85;
+      assert.ok(Math.abs(pad.x - (16 * u - Math.sin(frame.tilt) * travel)) < 1e-6, key.id);
+      assert.ok(Math.abs(pad.y - (12 * row + frame.yOffset + Math.cos(frame.tilt) * travel)) < 1e-6, key.id);
+    }
+  });
+}
+
+test('rapid taps on one side land in order, then a held key stays down until released', () => {
+  const arm = new OliFinger2D();
+  const [a, b, c] = keyboard().layout.keys;
+  arm.hit(a, 0);
+  arm.hit(b, 12);
+  arm.hit(c, 24);
+  for (const [t, key] of [[40, a], [70, b], [100, c]]) {
+    const sample = arm.sample(t, c);
+    if (sample.reach < 1) assert.equal(arm.sample(t + 15, c).reach, 1);
+    assert.equal(sample.key, key);
+  }
+  for (let t = 150; t < 1200; t += 50) assert.equal(arm.sample(t, c).reach, 1);
+  assert.equal(arm.sample(1300, undefined), undefined);
+});
+
+test('privacy and reset suppress the spiral and discard queued paw contacts', () => {
+  const rig = new OliRig2D(), frame = keyboard(), ctx = recorder();
+  const key = frame.layout.keys[0];
+  rig.hit(key, 0, '108', true, 130);
+  rig.hit(key, 10, '108', true, 130);
+  rig.beginFrame(ctx, { ...state }, frame, dizzy);
+  assert.ok(rig.right && rig.dizzy);
+  rig.beginFrame(ctx, { ...state, privacyMode: true }, frame, dizzy);
+  assert.ok(!rig.left && !rig.right && !rig.dizzy);
+  rig.clear();
+  rig.beginFrame(ctx, { ...state }, { ...frame, now: 95 }, idle);
+  assert.ok(!rig.left && !rig.right && !rig.dizzy);
+});
+
+test('the photographed lower edge stays behind the keyboard during pickup', () => {
+  for (const rot of [-.9, -.5, 0, .5, .9]) {
+    const rig = new OliRig2D();
+    const body = { cx: 270, cy: 208, boxSize: 260, sx: .95, sy: 1.09, rot };
+    rig.adjustBody({ ...state, scruffAmount: 1, dt: 1 / 60, kbCenterY: 340, kbHeight: 80 }, body, true);
+    const seam = body.boxSize * (.341 * body.sy * Math.cos(body.rot) - .306 * body.sx * Math.abs(Math.sin(body.rot)));
+    assert.ok(body.cy + seam >= 300);
+  }
+});

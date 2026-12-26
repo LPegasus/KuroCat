@@ -1,0 +1,89 @@
+import type { KeySpec } from '../../keyboardLayout';
+
+function ease(t: number) {
+  t = Math.max(0, Math.min(1, t));
+  return t * t * (3 - 2 * t);
+}
+
+// Separate contact clocks keep short taps visible even if keyup arrives before
+// the next animation frame. Keep a bounded burst on each side, never an input log.
+export class OliFinger2D {
+  private current?: KeySpec;
+  private next: KeySpec[] = [];
+  private start = 0;
+  private releaseAt = 0;
+  private landed = false;
+
+  clear() {
+    this.current = undefined;
+    this.next.length = 0;
+    this.landed = false;
+  }
+
+  private begin(key: KeySpec, now: number) {
+    this.current = key;
+    this.start = now;
+    this.releaseAt = now + 121;
+    this.landed = false;
+  }
+
+  hit(key: KeySpec, now: number) {
+    if (!this.current || now > this.releaseAt + 95 || (this.landed && !this.next.length)) {
+      this.next.length = 0;
+      this.begin(key, now);
+    } else {
+      if (this.next.length >= 4) this.next.shift();
+      this.next.push(key);
+    }
+  }
+
+  sample(now: number, held: KeySpec | undefined) {
+    if (this.current && now - this.releaseAt > 230) this.clear();
+    if (this.landed && this.next.length && now - this.start >= 46) {
+      this.begin(this.next.shift()!, now - 24);
+    }
+    if (held && !this.next.length && (!this.current || (now >= this.releaseAt && held !== this.current))) {
+      this.begin(held, now);
+    }
+    if (!this.current) return;
+    if (this.current === held) this.releaseAt = Math.max(this.releaseAt, now + 12);
+    const u = ease((now - this.start) / 39);
+    if (u === 1) this.landed = true;
+    const reach = u * (1 - ease((now - this.releaseAt) / 100));
+    if (reach <= 0 && now > this.releaseAt) this.clear();
+    else return { key: this.current, reach };
+  }
+}
+
+// The two measured toe pads differ in height in the original 1024px layers.
+// Preserve the paw from wrist to toes; only the fur above the wrist stretches.
+// Both pieces share their seam, with a subpixel overlap to hide raster cracks.
+export function drawOliReach(
+  ctx: CanvasRenderingContext2D, image: HTMLImageElement, size: number,
+  left: boolean, point: DOMPoint, reach: number, restDeg: number,
+) {
+  const k = size / 1024;
+  const tx = left ? 268 : 752, ty = left ? 922 : 931;
+  const wrist = left ? 834 : 843, root = left ? 631 : 635;
+  const px = left ? 255 : 769;
+  const r = restDeg * Math.PI / 180;
+  const cs = Math.cos(r), sn = Math.sin(r);
+  const atX = (x: number, y: number) => (px - 512 + (x - px) * cs - (y - root) * sn) * k;
+  const atY = (x: number, y: number) => (root - 512 + (x - px) * sn + (y - root) * cs) * k;
+  const sx = atX(tx, root), sy = atY(tx, root);
+  const x = atX(tx, ty) * (1 - reach) + point.x * reach;
+  const y = atY(tx, ty) * (1 - reach) + point.y * reach - 5 * Math.sin(Math.PI * reach);
+  const angle = r + (-Math.atan2(x - sx, y - sy) * .68 - r) * reach;
+  const ax = Math.cos(angle) * k, ay = Math.sin(angle) * k;
+  const wx = x + (ty - wrist) * ay, wy = y - (ty - wrist) * ax;
+  const bx = (wx - sx) / (wrist - root), by = (wy - sy) / (wrist - root);
+  const cropX = left ? 145 : 635, width = 245, top = 568;
+  ctx.save();
+  ctx.transform(ax, ay, bx, by, wx - ax * tx - bx * wrist, wy - ay * tx - by * wrist);
+  ctx.drawImage(image, cropX, top, width, wrist - top + 2, cropX, top, width, wrist - top + 2);
+  ctx.restore();
+  ctx.save();
+  ctx.transform(ax, ay, -ay, ax, x - ax * tx + ay * ty, y - ay * tx - ax * ty);
+  ctx.drawImage(image, cropX, wrist, width, 1024 - wrist, cropX, wrist, width, 1024 - wrist);
+  ctx.restore();
+}
