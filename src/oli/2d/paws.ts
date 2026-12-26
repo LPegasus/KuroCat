@@ -38,7 +38,11 @@ export class OliFinger2D {
   }
 
   sample(now: number, held: KeySpec | undefined) {
-    if (this.current && now - this.releaseAt > 230) this.clear();
+    if (this.current && now - this.releaseAt > 230) {
+      // A suspended canvas loses the intervening frames, not the held key.
+      this.clear();
+      if (held) this.begin(held, now - 39);
+    }
     if (this.landed && this.next.length && now - this.start >= 46) {
       this.begin(this.next.shift()!, now - 24);
     }

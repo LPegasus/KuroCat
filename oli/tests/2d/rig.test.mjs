@@ -63,6 +63,21 @@ for (const layout of ['65', '98', '108', 'macbook']) {
   });
 }
 
+test('a stalled renderer keeps the currently held pad down and discards stale taps', () => {
+  const arm = new OliFinger2D();
+  const [key, tap] = keyboard().layout.keys;
+  arm.hit(key, 0);
+  assert.equal(arm.sample(83, key).reach, 1);
+  assert.equal(arm.sample(367, key).reach, 1);
+  assert.equal(arm.sample(1800, key).reach, 1);
+  assert.equal(arm.sample(2000, undefined), undefined);
+  arm.hit(key, 2200);
+  arm.hit(tap, 2205);
+  assert.equal(arm.sample(2900, key).reach, 1);
+  assert.equal(arm.sample(2960, key).key, key);
+  assert.equal(arm.sample(3600, undefined), undefined);
+});
+
 test('rapid taps on one side land in order, then a held key stays down until released', () => {
   const arm = new OliFinger2D();
   const [a, b, c] = keyboard().layout.keys;
