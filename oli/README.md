@@ -4,7 +4,7 @@
 
 ## 为什么在客户端实现
 
-[Skills API v3.1](https://github.com/qianyiai/KuroCat-Skills/blob/main/docs/API-V3.md) 可以绘制舞台特效。[客户端的 keyPulse](https://github.com/qianyiai/KuroCat/blob/v5.2.7/src/skillStageBridge.ts#L240-L256) 对事件限频，用键码模 4 算出区域，只发手、区域和时间。插件无法据此恢复按下及释放的具体键位，也无法直接调整角色骨骼、眼部材质或接管跨模式交班。这些交互由本分支的渲染器完成，沿用原有衣橱导入方式。
+[Skills API v3.1](https://github.com/qianyiai/KuroCat-Skills/blob/main/docs/API-V3.md) 可绘制舞台特效，也可通过 setPose 控制预设的姿态通道。[客户端的 keyPulse](https://github.com/qianyiai/KuroCat/blob/v5.2.7/src/skillStageBridge.ts#L240-L256) 对事件限频，用键码模 4 算出区域，只发手、区域和时间。插件无法据此恢复按下及释放的具体键位，也无法按名称直接调整自定义 GLB 的任意骨骼、眼部材质或接管跨模式交班。这些交互由本分支的渲染器完成，沿用原有衣橱导入方式。
 
 ## 使用
 
