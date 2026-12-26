@@ -1,0 +1,79 @@
+name: Build KuroCat Oli
+
+on:
+  push:
+    branches: [oli]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: KuroCat Oli (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Windows-x64
+            runner: windows-latest
+          - platform: macOS-Universal
+            runner: macos-latest
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Prepare Rust and frontend dependencies
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustup default stable
+          npm ci
+          mkdir artifacts
+
+      - name: Build and verify the portable Windows executable
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          npm run tauri -- build --no-bundle
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $exe = 'src-tauri/target/release/KuroCat.exe'
+          $bytes = [IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $exe).Path)
+          $pe = [BitConverter]::ToInt32($bytes, 0x3c)
+          if ([BitConverter]::ToUInt32($bytes, $pe) -ne 0x4550 -or
+              [BitConverter]::ToUInt16($bytes, $pe + 4) -ne 0x8664) {
+            throw 'Expected a Windows x64 PE executable'
+          }
+          Copy-Item -LiteralPath $exe, 'LICENSE' -Destination artifacts
+
+      - name: Build, ad hoc sign and verify the Universal macOS disk image
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          npm run tauri -- build --target universal-apple-darwin --bundles app
+          app=src-tauri/target/universal-apple-darwin/release/bundle/macos/KuroCat.app
+          dmg=artifacts/KuroCat-Oli-macOS-Universal.dmg
+          codesign --force --sign - --timestamp=none "$app"
+          mkdir staging
+          ditto "$app" staging/KuroCat.app
+          cp LICENSE staging/
+          ln -s /Applications staging/Applications
+          hdiutil create -volname "KuroCat Oli" -srcfolder staging -format UDZO "$dmg"
+          mount_dir=$(mktemp -d)
+          hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$mount_dir" "$dmg"
+          trap 'hdiutil detach "$mount_dir"' EXIT
+          codesign --verify --strict --all-architectures "$mount_dir/KuroCat.app"
+          lipo "$mount_dir/KuroCat.app/Contents/MacOS/KuroCat" -verify_arch arm64 x86_64
+
+      - name: Upload KuroCat Oli build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: KuroCat-Oli-${{ matrix.platform }}-build-${{ github.run_number }}
+          path: artifacts/
+          if-no-files-found: error
