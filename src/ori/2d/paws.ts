@@ -7,7 +7,7 @@ function ease(t: number) {
 
 // Separate contact clocks keep short taps visible even if keyup arrives before
 // the next animation frame. Keep a bounded burst on each side, never an input log.
-export class OliFinger2D {
+export class OriFinger2D {
   private current?: KeySpec;
   private next: KeySpec[] = [];
   private start = 0;
@@ -62,7 +62,7 @@ export class OliFinger2D {
 // The two measured toe pads differ in height in the original 1024px layers.
 // Preserve the paw from wrist to toes; only the fur above the wrist stretches.
 // Both pieces share their seam, with a subpixel overlap to hide raster cracks.
-export function drawOliReach(
+export function drawOriReach(
   ctx: CanvasRenderingContext2D, image: HTMLImageElement, size: number,
   left: boolean, point: DOMPoint, reach: number, restDeg: number,
 ) {

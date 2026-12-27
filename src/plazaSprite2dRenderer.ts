@@ -1,9 +1,9 @@
-import type { OliRig2D } from './oli/2d/rig';
-import { drawOliDizzy } from './oli/2d/dizzy';
+import type { OriRig2D } from './ori/2d/rig';
+import { drawOriDizzy } from './ori/2d/dizzy';
 import type { Sprite2DLayerKey, Sprite2DSpec } from './wardrobeTypes';
 
 export interface PlazaSprite2DFrameState {
-  oli?: OliRig2D;
+  ori?: OriRig2D;
   dt: number;
   catCenterX: number;
   catTopY: number;
@@ -297,7 +297,7 @@ export class PlazaSprite2DRenderer {
       thinkAmt,
       thinkPhase,
     };
-    state.oli?.adjustBody(state, transform, showKb);
+    state.ori?.adjustBody(state, transform, showKb);
     return transform;
   }
 
@@ -351,8 +351,8 @@ export class PlazaSprite2DRenderer {
       this.drawLayer(ctx, 'privacy', tf.boxSize);
     } else if (state.sleepAmount > 0.45 && this.images.has('sleep')) {
       this.drawLayer(ctx, 'sleep', tf.boxSize);
-    } else if (state.oli?.dizzy) {
-      drawOliDizzy(ctx, tf.boxSize, this.spec.layers.base, state.oli.dizzy);
+    } else if (state.ori?.dizzy) {
+      drawOriDizzy(ctx, tf.boxSize, this.spec.layers.base, state.ori.dizzy);
     } else if (state.petEnergy > 0.25 && this.images.has('happy')) {
       this.drawLayer(ctx, 'happy', tf.boxSize);
     } else if (state.blinkProgress > 0.45 && this.images.has('blink')) {
@@ -385,8 +385,8 @@ export class PlazaSprite2DRenderer {
 
     const lpRef = this.spec.layers.leftPaw;
     const left = this.images.get('leftPaw');
-    if (state.oli?.left && left) {
-      state.oli.drawPaw(ctx, left, tf.boxSize, 'left', lpRef?.restDeg);
+    if (state.ori?.left && left) {
+      state.ori.drawPaw(ctx, left, tf.boxSize, 'left', lpRef?.restDeg);
     } else if (mb > 0.25 && this.images.has('leftPawMouse')) {
       // Tier 1: Author-drawn dedicated mouse-holding paw layer with bounded live mouse delta tracking
       const mRef = this.spec.layers.leftPawMouse;
@@ -425,8 +425,8 @@ export class PlazaSprite2DRenderer {
 
     const rpRef = this.spec.layers.rightPaw;
     const right = this.images.get('rightPaw');
-    if (state.oli?.right && right) {
-      state.oli.drawPaw(ctx, right, tf.boxSize, 'right', rpRef?.restDeg);
+    if (state.ori?.right && right) {
+      state.ori.drawPaw(ctx, right, tf.boxSize, 'right', rpRef?.restDeg);
     } else if (this.rightTap > 0.35 && this.images.has('rightPawDown')) {
       this.drawLayer(ctx, 'rightPawDown', tf.boxSize, 0, safeRightKeyOx, this.rightTap * tf.boxSize * 0.02);
     } else {

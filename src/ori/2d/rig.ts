@@ -1,7 +1,7 @@
 import type { KeyboardLayoutDef, KeyboardLayoutId, KeySpec } from '../../keyboardLayout';
 import type { PlazaSprite2DFrameState } from '../../plazaSprite2dRenderer';
 import type { DizzyState } from './dizzy';
-import { drawOliReach, OliFinger2D } from './paws';
+import { drawOriReach, OriFinger2D } from './paws';
 
 type Side = 'left' | 'right';
 type Point = { x: number; y: number };
@@ -32,8 +32,8 @@ interface BodyTransform {
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 /** Per-engine animation state. The regular plaza renderer owns all sprites and clocks. */
-export class OliRig2D {
-  private fingers = { left: new OliFinger2D(), right: new OliFinger2D() };
+export class OriRig2D {
+  private fingers = { left: new OriFinger2D(), right: new OriFinger2D() };
   private lean = 0;
   private dip = 0;
   private desk?: DOMMatrix;
@@ -135,6 +135,6 @@ export class OliRig2D {
     const pad = this[side];
     if (!pad || !this.desk) return;
     const local = ctx.getTransform().inverse().multiply(this.desk).transformPoint(pad);
-    drawOliReach(ctx, image, size, side === 'left', local, pad.reach, restDeg);
+    drawOriReach(ctx, image, size, side === 'left', local, pad.reach, restDeg);
   }
 }

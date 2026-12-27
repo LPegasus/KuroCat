@@ -1,5 +1,5 @@
 import type { CatSkinConfig } from '../../catSkins';
-import { isOli } from '../identity';
+import { isOri } from '../identity';
 import type { ShiftOptions } from './scene';
 
 type Selection = Omit<ShiftOptions, 'old' | 'next'> & {
@@ -15,15 +15,15 @@ let generation = 0;
 let cancel: (() => void) | undefined;
 
 /** Leave ordinary handovers alone. A second selection invalidates outstanding loads. */
-export function syncOliShift(selection: Selection) {
+export function syncOriShift(selection: Selection) {
   const { enabled, changed, old, next, standard } = selection;
   if (enabled && !changed) return;
   const current = ++generation;
   cancel?.();
   cancel = undefined;
   if (!enabled || !changed || !old || !next || old.id === next.id) return;
-  if (!isOli(old.id) && !isOli(next.id)) return;
-  if (![old.id, next.id].every(id => isOli(id) || standard(id))) return;
+  if (!isOri(old.id) && !isOri(next.id)) return;
+  if (![old.id, next.id].every(id => isOri(id) || standard(id))) return;
   const stage = document.getElementById('pet-stage');
   if (!stage) return;
   const valid = () => current === generation && selection.valid() && !stage.querySelector('.pet-dragging');

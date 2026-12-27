@@ -3,7 +3,7 @@ import type { Character3DAdapter } from '../../customCharacterTypes';
 import type { KeyboardAndMouse3D } from '../../keyboard3d';
 
 // Only the shared motion fields owned by the engine. The queue and contact
-// clocks belong to the mounted Oli adapter, never to another character.
+// clocks belong to the mounted Ori adapter, never to another character.
 interface Paw {
   side: -1 | 1;
   pos: Vector3;
@@ -24,7 +24,7 @@ interface Stroke {
 
 type Desk = Pick<KeyboardAndMouse3D, 'setKeyDown' | 'keyTopWorld' | 'getKeyById'>;
 
-export class OliTyping {
+export class OriTyping {
   private readonly strokes = new Map<Paw, Stroke>();
   private readonly target = new Vector3();
 

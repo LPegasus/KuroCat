@@ -1,5 +1,5 @@
-import { isOli2d } from './oli/identity';
-import { OliRig2D } from './oli/2d/rig';
+import { isOri2d } from './ori/identity';
+import { OriRig2D } from './ori/2d/rig';
 import {
   KEYBOARD_LAYOUTS,
   getKeyboardLayout,
@@ -449,7 +449,7 @@ export class KuroCatEngine {
   private dafeiyu = new DaFeiYuRenderer();
   private readonly animeChibi = new AnimeChibi2DRenderer();
   private readonly plazaSprite2d = new PlazaSprite2DRenderer();
-  private oli2d?: OliRig2D;
+  private ori2d?: OriRig2D;
   private activePeripheralTheme: Sprite2DPeripheralTheme | null = null;
   private peripheralMouseBadgeImg: HTMLImageElement | null = null;
   private peripheralMouseBadgeUrl = '';
@@ -557,7 +557,7 @@ export class KuroCatEngine {
       this.tailYowlWidth = 1;
       this.resetScruffShakeDetector();
       this.heldKeys.clear();
-      this.oli2d?.clear();
+      this.ori2d?.clear();
       this.catTail.heldVks.clear();
       this.catTailHeldAt.clear();
       this.catTail.active = false;
@@ -2070,7 +2070,7 @@ export class KuroCatEngine {
     }
     const resolved = this.resolveAppearance(breedId, skin);
     if (this.customSkin?.id !== resolved.customSkin?.id) {
-      this.oli2d = isOli2d(resolved.customSkin?.id) ? new OliRig2D() : undefined;
+      this.ori2d = isOri2d(resolved.customSkin?.id) ? new OriRig2D() : undefined;
     }
     this.catBreed = resolved.breed;
     this.customSkin = resolved.customSkin;
@@ -2286,7 +2286,7 @@ export class KuroCatEngine {
         anim.pressAmount = 0;
       }
       this.heldKeys.clear();
-      this.oli2d?.clear();
+      this.ori2d?.clear();
       this.catTail.heldVks.clear();
       this.catTailHeldAt.clear();
       this.leftPaw.pos = { x: this.catCenterX - 18, y: this.catBaseY };
@@ -3263,7 +3263,7 @@ export class KuroCatEngine {
       this.asleep = false;
       this.sleepAmount = 0;
       this.heldKeys.clear();
-      this.oli2d?.clear();
+      this.ori2d?.clear();
       this.recentKeyTimes.length = 0;
       this.lastAnyKeyAt = -10000;
       this.lastRealKeyAt = -10000;
@@ -4266,10 +4266,10 @@ export class KuroCatEngine {
       this.mouseLeftDown || this.mouseRightDown || now - this.lastMouseMoveAt < 320;
     const rawKeyPt = this.getKeyWorldCenter(spec);
     this.nameTag2d.onTypingImpulse(rawKeyPt.x < this.kbCenterX ? -1 : 1);
-    const oliSide = this.plazaSprite2d.isActive()
-      ? this.oli2d?.hit(spec, now, this.keyboardLayout, this.keyboardOrientation === 'cat', rawKeyPt.x - this.kbCenterX)
+    const oriSide = this.plazaSprite2d.isActive()
+      ? this.ori2d?.hit(spec, now, this.keyboardLayout, this.keyboardOrientation === 'cat', rawKeyPt.x - this.kbCenterX)
       : undefined;
-    const useTail = !oliSide && this.shouldUseTailForKey(spec, rawKeyPt, activelyMousing, prevAnyKeyAt, now);
+    const useTail = !oriSide && this.shouldUseTailForKey(spec, rawKeyPt, activelyMousing, prevAnyKeyAt, now);
 
     if (this.isAnimeSprite2DBreed()) {
       const dafeiyuLayout = this.buildDaFeiYuLayout();
@@ -4359,8 +4359,8 @@ export class KuroCatEngine {
             : 8.0
           : 7.5;
 
-    if (oliSide) {
-      chosen = oliSide === 'left' ? this.leftPaw : this.rightPaw;
+    if (oriSide) {
+      chosen = oriSide === 'left' ? this.leftPaw : this.rightPaw;
     } else if (spec.id === 'space') {
       if (activelyMousing) {
         chosen = this.rightPaw;
@@ -5007,7 +5007,7 @@ export class KuroCatEngine {
     if (fishing2dLocked) {
       this.recentKeyTimes.length = 0;
       this.heldKeys.clear();
-      this.oli2d?.clear();
+      this.ori2d?.clear();
       this.catTail.active = false;
       this.catTail.reach = 0;
       this.catTail.heldVks.clear();
@@ -6872,7 +6872,7 @@ export class KuroCatEngine {
       const rightOffsetX = Math.max(-22, Math.min(22, (this.rightPaw.pos.x - (this.catCenterX + 24)) * 0.14));
 
       const spriteState = {
-        oli: this.oli2d,
+        ori: this.ori2d,
         dt: this.lastDt,
         catCenterX: this.catCenterX,
         catTopY: this.catTopY,
@@ -6905,7 +6905,7 @@ export class KuroCatEngine {
         thinkPhase: this.thinkPhase,
       };
 
-      this.oli2d?.beginFrame(ctx, spriteState, {
+      this.ori2d?.beginFrame(ctx, spriteState, {
         now, layout: getKeyboardLayout(this.keyboardLayout), tilt: this.kbTiltRad,
         yOffset: this.kbBounce * 1.1 + this.deskHopY, rgb: this.isFoundationRgbKeyboard(),
         visible: this.plazaSprite2d.shouldShowKeyboard() && !this.gamepadActive && !this.deskPeripheralsHidden,

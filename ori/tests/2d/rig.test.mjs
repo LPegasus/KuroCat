@@ -11,8 +11,8 @@ const vite = await createServer({
 });
 after(() => vite.close());
 const { getKeyboardLayout } = await vite.ssrLoadModule('/src/keyboardLayout.ts');
-const { OliRig2D } = await vite.ssrLoadModule('/src/oli/2d/rig.ts');
-const { OliFinger2D } = await vite.ssrLoadModule('/src/oli/2d/paws.ts');
+const { OriRig2D } = await vite.ssrLoadModule('/src/ori/2d/rig.ts');
+const { OriFinger2D } = await vite.ssrLoadModule('/src/ori/2d/paws.ts');
 
 function keyboard(id = '108') {
   return {
@@ -45,7 +45,7 @@ for (const layout of ['65', '98', '108', 'macbook']) {
     const frame = keyboard(layout);
     for (const key of frame.layout.keys) {
       if (!key.vkCodes.length) continue;
-      const rig = new OliRig2D();
+      const rig = new OriRig2D();
       const u = key.uStart + key.uWidth / 2;
       const row = (key.rowY ?? key.row) + (key.rowSpan ?? 1) / 2;
       const side = rig.hit(key, 0, layout, false, (u - frame.layout.totalUnits / 2) * 16);
@@ -64,7 +64,7 @@ for (const layout of ['65', '98', '108', 'macbook']) {
 }
 
 test('a stalled renderer keeps the currently held pad down and discards stale taps', () => {
-  const arm = new OliFinger2D();
+  const arm = new OriFinger2D();
   const [key, tap] = keyboard().layout.keys;
   arm.hit(key, 0);
   assert.equal(arm.sample(83, key).reach, 1);
@@ -79,7 +79,7 @@ test('a stalled renderer keeps the currently held pad down and discards stale ta
 });
 
 test('rapid taps on one side land in order, then a held key stays down until released', () => {
-  const arm = new OliFinger2D();
+  const arm = new OriFinger2D();
   const [a, b, c] = keyboard().layout.keys;
   arm.hit(a, 0);
   arm.hit(b, 12);
@@ -94,7 +94,7 @@ test('rapid taps on one side land in order, then a held key stays down until rel
 });
 
 test('privacy and reset suppress the spiral and discard queued paw contacts', () => {
-  const rig = new OliRig2D(), frame = keyboard(), ctx = recorder();
+  const rig = new OriRig2D(), frame = keyboard(), ctx = recorder();
   const key = frame.layout.keys[0];
   rig.hit(key, 0, '108', true, 130);
   rig.hit(key, 10, '108', true, 130);
@@ -109,7 +109,7 @@ test('privacy and reset suppress the spiral and discard queued paw contacts', ()
 
 test('the photographed lower edge stays behind the keyboard during pickup', () => {
   for (const rot of [-.9, -.5, 0, .5, .9]) {
-    const rig = new OliRig2D();
+    const rig = new OriRig2D();
     const body = { cx: 270, cy: 208, boxSize: 260, sx: .95, sy: 1.09, rot };
     rig.adjustBody({ ...state, scruffAmount: 1, dt: 1 / 60, kbCenterY: 340, kbHeight: 80 }, body, true);
     const seam = body.boxSize * (.341 * body.sy * Math.cos(body.rot) - .306 * body.sx * Math.abs(Math.sin(body.rot)));

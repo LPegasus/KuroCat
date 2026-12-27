@@ -5,7 +5,7 @@ import type { KeyboardOrientation } from '../../tailKeyTypes';
 import { catAudio } from '../../audio';
 import { invoke } from '@tauri-apps/api/core';
 import type { WardrobeSkinAssets, Sprite2DLayerKey } from '../../wardrobeTypes';
-import { isOli2d, isOli3d } from '../identity';
+import { isOri2d, isOri3d } from '../identity';
 import './scene.css';
 
 type Ctx = CanvasRenderingContext2D;
@@ -44,7 +44,7 @@ function detached() {
 }
 
 async function actor(skin: CatSkinConfig, valid: () => boolean): Promise<Pose> {
-  if (isOli3d(skin.id)) {
+  if (isOri3d(skin.id)) {
     const assets = await invoke<WardrobeSkinAssets>('get_wardrobe_skin_assets', {id:skin.id});
     const url = assets.glb3d?.dataUrl;
     if (!valid() || !url?.startsWith('data:')) throw new Error('Missing local rig');
@@ -55,7 +55,7 @@ async function actor(skin: CatSkinConfig, valid: () => boolean): Promise<Pose> {
       c.drawImage(seq[frame], -128,-265,256,256);
     };
   }
-  if (!isOli2d(skin.id)) {
+  if (!isOri2d(skin.id)) {
     const pet = detached();
     pet.setCatAppearance(skin.id, skin);
     return (c,t,turn,yell) => pet.renderShiftCat(c,turn,yell);
@@ -169,7 +169,7 @@ export async function prepareShift(opts: ShiftOptions, valid: () => boolean) {
       c.clip();
       c.rotate(.014*Math.sin(t*5) + .065*bob - .06*recoil);
       const end = dir===1 ? 1.68 : 2.29;
-      const rigPhase = t > end - (dir===1 ? .305 : .294) && isOli3d((dir===1 ? opts.old : opts.next).id)
+      const rigPhase = t > end - (dir===1 ? .305 : .294) && isOri3d((dir===1 ? opts.old : opts.next).id)
         ? -Math.max(.001, swat) : swat;
       p(c,t,meet,bob,rigPhase);
       c.restore();
@@ -202,7 +202,7 @@ export function startShift(stage: HTMLElement, opts: ShiftOptions, valid: () => 
   let stopped=false, handle=0, played=false;
   const layer=document.createElement('canvas');
   layer.width=1080; layer.height=912;
-  layer.className='oli-shift';
+  layer.className='ori-shift';
   layer.setAttribute('aria-hidden','true');
   const stop=()=>{
     if (stopped) return;
@@ -210,7 +210,7 @@ export function startShift(stage: HTMLElement, opts: ShiftOptions, valid: () => 
     cancelAnimationFrame(handle);
     layer.remove();
     layer.width=layer.height=1;
-    stage.classList.remove('oli-squabble');
+    stage.classList.remove('ori-squabble');
     window.removeEventListener('pointerdown',stop,true);
     window.clearTimeout(watchdog);
     if (played) catAudio.stopHandoverYowl();
@@ -240,7 +240,7 @@ export function startShift(stage: HTMLElement, opts: ShiftOptions, valid: () => 
       } catch { stop(); }
     };
     stage.append(layer);
-    stage.classList.add('oli-squabble');
+    stage.classList.add('ori-squabble');
     tick(begin);
   }).catch(() => stop());
   return stop;

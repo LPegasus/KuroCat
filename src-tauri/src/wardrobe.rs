@@ -1430,6 +1430,15 @@ pub fn import_skin_package(
     state: &mut WardrobeState,
     payload: serde_json::Value,
 ) -> Result<ImportSkinResult, String> {
+    import_skin_with_selection(state, payload, true)
+}
+
+/// Bundled skins can be added without replacing a running profile’s loadout.
+pub(crate) fn import_skin_with_selection(
+    state: &mut WardrobeState,
+    payload: serde_json::Value,
+    equip: bool,
+) -> Result<ImportSkinResult, String> {
     let Some(obj) = payload.as_object() else {
         return Err("导出码内容必须是合法 JSON 对象".to_string());
     };
@@ -1752,12 +1761,14 @@ pub fn import_skin_package(
     // Extract any worn plaza accessories from this skin into `imported_accessories` (scoped to 2D/3D)
     extract_accessories_into_wardrobe(state, &clean_id, &entry.preferred_mode, &raw_acc, now);
 
-    state.active_accessories = compact_acc;
-    state.active_asset_skin_id = if has_assets {
-        Some(clean_id.clone())
-    } else {
-        None
-    };
+    if equip {
+        state.active_accessories = compact_acc;
+        state.active_asset_skin_id = if has_assets {
+            Some(clean_id.clone())
+        } else {
+            None
+        };
+    }
 
     save_wardrobe_state(state)?;
     Ok(ImportSkinResult {

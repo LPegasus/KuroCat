@@ -1,4 +1,4 @@
-// node oli/tests/3d/run.mjs <Oli-3D.kurocat.json or oli.glb> <chromium executable> [GLB scale]
+// node ori/tests/3d/run.mjs <Ori-3D.kurocat.json or ori.glb> <chromium executable> [GLB scale]
 // Run against the production Three.js engine, without a desktop app or Tauri.
 import { build } from 'esbuild';
 import { spawnSync } from 'node:child_process';
@@ -37,7 +37,7 @@ const { outputFiles } = await build({
   }],
 });
 
-const dir = mkdtempSync(join(tmpdir(), 'oli-test-'));
+const dir = mkdtempSync(join(tmpdir(), 'ori-test-'));
 try {
   const page = join(dir, 'test.html');
   writeFileSync(join(dir, 'test.js'), 'window.input=' + JSON.stringify(input) + ';\n' + outputFiles[0].text);

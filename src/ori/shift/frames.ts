@@ -1,3 +1,4 @@
+import { normalizeOriRig } from '../3d/rigNames';
 import * as T from 'three';
 import { createScopedAnimeLights, disposeGlbObject, loadGlbModel, TwoBoneIKSolver } from '../../glbCharacter3d';
 
@@ -12,10 +13,11 @@ export async function buildFrames(dataUrl: string, valid: () => boolean) {
     materialTuning: { emissiveFill: .20, faceEmissiveFill: .24, minRoughness: .55, maxMetalness: .65 },
   });
   const pet = gltf.scene;
+  normalizeOriRig(pet);
   let renderer: T.WebGLRenderer | undefined;
   try {
     const {viewerLeftArm: left, viewerRightArm: right} = rig;
-    if (!left || !right || !valid()) throw new Error('Inactive or missing Oli rig');
+    if (!left || !right || !valid()) throw new Error('Inactive or missing Ori rig');
     const scene = new T.Scene(), lights = createScopedAnimeLights(1.05);
     lights.setEnabled(true);
     scene.add(lights.group, pet);
@@ -24,9 +26,9 @@ export async function buildFrames(dataUrl: string, valid: () => boolean) {
       if (!node) throw new Error('Missing handover bone ' + name);
       return node;
     };
-    for (const n of ['SinuousTail','OliLick','OliLidL','OliLidR']) bone(n).visible = false;
+    for (const n of ['SinuousTail','OriLick','OriLidL','OriLidR']) bone(n).visible = false;
     const scowl = {value: 0};
-    const brow = (bone('OliLidL') as T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>).material;
+    const brow = (bone('OriLidL') as T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>).material;
     brow.onBeforeCompile = shader => {
       shader.uniforms.scowl = scowl;
       shader.fragmentShader = 'uniform float scowl;\n' + shader.fragmentShader.replace('#include <map_fragment>', [
@@ -61,10 +63,10 @@ export async function buildFrames(dataUrl: string, valid: () => boolean) {
       for (const side of [-1,1]) {
         const arm = side===1 ? right : left;
         const suffix = side===1 ? 'R' : 'L';
-        const lid = bone('OliLid'+suffix);
+        const lid = bone('OriLid'+suffix);
         lid.visible = fierce>0;
         lid.scale.setScalar(1);
-        bone('OliPinna'+suffix).rotation.set(-.25*fierce,side*.14*fierce,-side*.40*fierce);
+        bone('OriPinna'+suffix).rotation.set(-.25*fierce,side*.14*fierce,-side*.40*fierce);
         const up = side===1 ? lift : 0, reach = side===1 ? swipe : 0;
         const target = new T.Vector3(.34*side+.055*up+.255*reach,.838+.61*up-.11*reach,.92+.075*up-.25*reach);
         solver.solve(rig,arm,target,new T.Vector3(.39*side-.36*reach,.18,.09),.995,true);

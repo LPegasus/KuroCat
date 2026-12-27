@@ -6,9 +6,9 @@ export interface DizzyState {
   halo: number;
 }
 
-// Calibrated against Oli's 1024px base sprite. This pass runs in the body's
+// Calibrated against Ori's 1024px base sprite. This pass runs in the body's
 // local coordinate system, including pickup, sway, blink and mouse transforms.
-export function drawOliDizzy(
+export function drawOriDizzy(
   ctx: CanvasRenderingContext2D,
   size: number,
   base: Sprite2DSpec['layers']['base'],

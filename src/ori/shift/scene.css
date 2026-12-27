@@ -1,0 +1,2 @@
+.pet-stage.ori-squabble > #pet-canvas, .pet-stage.ori-squabble > #pet-canvas-3d { opacity: 0 !important; transition: none; }
+.ori-shift { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 3; }

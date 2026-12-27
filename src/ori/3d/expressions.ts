@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import type { Character3DFrameState } from '../../customCharacterTypes';
 
-// UVs of the two eye sockets on the curved OliFace mesh. This pass follows its
+// UVs of the two eye sockets on the curved OriFace mesh. This pass follows its
 // ordinary skin transform, regardless of camera orbit or the scruff tilt.
 const eyeFragment = `
-  if (oliDizzy > 0.001) {
+  if (oriDizzy > 0.001) {
     vec2 px = vMapUv * 1254.0;
     float side = px.x < 627.0 ? -1.0 : 1.0;
     vec2 eye = side < 0.0 ? vec2(466.0,477.0) : vec2(795.0,484.0);
@@ -13,7 +13,7 @@ const eyeFragment = `
     float r = length(st);
     float aa = clamp(fwidth(r)*0.65,0.009,0.17);
     float ang = atan(st.y,st.x+0.00001);
-    float wave = r*2.43 + (side*ang-oliPhase)*0.159154943;
+    float wave = r*2.43 + (side*ang-oriPhase)*0.159154943;
     float fromLine = abs(fract(wave+0.5)-0.5);
     float lineAA = min(0.18,aa*1.9);
     float ink = 1.0-smoothstep(0.134-lineAA,0.155+lineAA,fromLine);
@@ -23,11 +23,11 @@ const eyeFragment = `
     vec3 comic = mix(paper,vec3(0.009,0.006,0.024),ink);
     float gleam = 1.0-smoothstep(0.044,0.13,length(st-vec2(-0.46,-0.55)));
     comic=mix(comic,vec3(1.0),0.92*gleam);
-    outgoingLight=mix(outgoingLight,comic,oliDizzy*(1.0-smoothstep(0.98-aa,1.0+aa,r)));
+    outgoingLight=mix(outgoingLight,comic,oriDizzy*(1.0-smoothstep(0.98-aa,1.0+aa,r)));
   }
 `;
 
-export class OliExpressions {
+export class OriExpressions {
   private readonly strength = { value: 0 };
   private readonly phase = { value: 0 };
   private readonly lids: THREE.Object3D[] = [];
@@ -49,29 +49,29 @@ export class OliExpressions {
     scene.position.x = 0;
     this.ground.rotation.x = -Math.PI / 2;
     this.ground.position.set(0, 0.002, -0.14);
-    this.ground.name = 'OliContact';
+    this.ground.name = 'OriContact';
     this.ground.renderOrder = -5;
     scene.add(this.ground);
     scene.traverse(node => {
       if (!(node instanceof THREE.Mesh)) return;
       const m = node.material;
       if (!(m instanceof THREE.MeshStandardMaterial)) return;
-      if (m.name === 'OliFace' && m.map) {
+      if (m.name === 'OriFace' && m.map) {
         m.onBeforeCompile = (program) => {
-          program.uniforms.oliDizzy = this.strength;
-          program.uniforms.oliPhase = this.phase;
+          program.uniforms.oriDizzy = this.strength;
+          program.uniforms.oriPhase = this.phase;
           program.fragmentShader =
-            'uniform float oliDizzy;\nuniform float oliPhase;\n' + program.fragmentShader
+            'uniform float oriDizzy;\nuniform float oriPhase;\n' + program.fragmentShader
               .replace('#include <opaque_fragment>', eyeFragment + '\n#include <opaque_fragment>');
         };
-        m.customProgramCacheKey = () => 'oli-socket-spiral-1';
+        m.customProgramCacheKey = () => 'ori-socket-spiral-1';
         m.needsUpdate = true;
-      } else if (m.name === 'OliClosed' || m.name === 'OliHappy') {
+      } else if (m.name === 'OriClosed' || m.name === 'OriHappy') {
         // Auxiliary curved patches are collapsed in the portable GLB, where
         // there are no pet events. In KuroCat they're rigid children of Head.
         node.scale.setScalar(1);
         node.visible = false;
-        if (m.name === 'OliClosed') this.lids.push(node);
+        if (m.name === 'OriClosed') this.lids.push(node);
         else this.tongue = node;
       }
     });

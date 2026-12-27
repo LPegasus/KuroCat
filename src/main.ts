@@ -1,4 +1,4 @@
-import { syncOliShift } from './oli/shift';
+import { syncOriShift } from './ori/shift';
 import './pet.css';
 import { copyTextToClipboard as copyPlainTextToClipboard } from './clipboardText';
 import type { PadPoint } from './trackpad';
@@ -9139,7 +9139,7 @@ function syncMenuUI(): void {
     !draggingNow &&
     !peekingNow;
 
-  syncOliShift({
+  syncOriShift({
     changed: breedChanged, enabled: allowHandover && isTauriRuntime && !isWin7Ulw,
     old: prevCatSkin, next: activeCat, layout: kbLayout, orientation: kbOrient,
     white: settings.whiteKeyboard === true, zh: getActiveLocale().toLowerCase().startsWith('zh'),

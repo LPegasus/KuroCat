@@ -1,19 +1,19 @@
-//! Optional Windows shortcuts. Only named Oli launchers participate; the normal
+//! Optional Windows shortcuts. Only named Ori launchers participate; the normal
 //! KuroCat entry point uses the upstream single-instance and startup code.
 use super::*;
 
-const OLI_PRESETS: [(&str, &str); 2] = [("oli-devon-rex-2d", "2d"), ("oli-devon-rex-3d", "3d")];
+const ORI_PRESETS: [(&str, &str); 2] = [("ori-devon-rex-2d", "2d"), ("ori-devon-rex-3d", "3d")];
 
-pub(super) fn oli_launcher() -> Option<(&'static str, &'static str)> {
+pub(super) fn ori_launcher() -> Option<(&'static str, &'static str)> {
     let exe = std::env::current_exe().ok()?;
     match exe.file_name()?.to_str()?.to_ascii_lowercase().as_str() {
-        "oli2d.exe" => Some(OLI_PRESETS[0]),
-        "oli3d.exe" => Some(OLI_PRESETS[1]),
+        "ori2d.exe" | "oli2d.exe" => Some(ORI_PRESETS[0]),
+        "ori3d.exe" | "oli3d.exe" => Some(ORI_PRESETS[1]),
         _ => None,
     }
 }
 
-fn oli_available(w: &wardrobe::WardrobeState, id: &str, mode: &str) -> bool {
+fn ori_available(w: &wardrobe::WardrobeState, id: &str, mode: &str) -> bool {
     w.imported_skins.iter().any(|skin| {
         skin.id == id
             && if mode == "2d" {
@@ -27,7 +27,7 @@ fn oli_available(w: &wardrobe::WardrobeState, id: &str, mode: &str) -> bool {
 
 pub(super) fn signal_preset() -> bool {
     let wake_name = win_single_instance_wake_event_name();
-    if let Some((id, _)) = oli_launcher() {
+    if let Some((id, _)) = ori_launcher() {
         // The mutex exists before the first process has finished creating its window.
         let switch_name = format!("{wake_name}.{id}");
         for _ in 0..30 {
@@ -56,8 +56,8 @@ pub(super) fn start_preset_listener(app: AppHandle) {
         // retain the ordinary KuroCat profile, mutex and user-selected accessories.
         let mut events = vec![ev];
         let mut choices = vec![None];
-        if oli_launcher().is_some() {
-            for (id, mode) in OLI_PRESETS {
+        if ori_launcher().is_some() {
+            for (id, mode) in ORI_PRESETS {
                 let switch = win_create_session_event(&format!("{wake_name}.{id}"), false);
                 if !switch.is_null() {
                     events.push(switch);
@@ -76,12 +76,13 @@ pub(super) fn start_preset_listener(app: AppHandle) {
             let _ = app.run_on_main_thread(move || {
                 if let Some((id, mode)) = choice {
                     let state = handle.state::<AppState>();
+                    let id = ori::existing_id(&state.wardrobe.lock().unwrap(), id);
                     let changed = {
                         let s = state.settings.lock().unwrap();
                         s.cat_breed != id || s.render_mode != mode
                     };
                     let available =
-                        changed && oli_available(&state.wardrobe.lock().unwrap(), id, mode);
+                        changed && ori_available(&state.wardrobe.lock().unwrap(), id, mode);
                     if available {
                         apply_breed_and_save(&handle, id);
                     }
@@ -105,17 +106,18 @@ pub(super) fn prepare_profile(
     select: bool,
     dropin_updated_settings: bool,
 ) -> bool {
-    if let Some((id, mode)) = oli_launcher() {
+    if let Some((id, mode)) = ori_launcher() {
         if is_first_run {
-            // A portable Oli launcher must not take ownership of Windows startup.
+            // A portable Ori launcher must not take ownership of Windows startup.
             initial_settings.autostart = false;
         }
+        let id = ori::existing_id(initial_wardrobe, id);
         let mut changed = is_first_run || dropin_updated_settings;
         if select
             && (initial_settings.cat_breed != id
                 || initial_settings.render_mode != mode
                 || initial_wardrobe.active_asset_skin_id.as_deref() != Some(id))
-            && oli_available(initial_wardrobe, id, mode)
+            && ori_available(initial_wardrobe, id, mode)
         {
             let mut next = (*initial_wardrobe).clone();
             if wardrobe::apply_skin_loadout(&mut next, id, mode).as_deref() == Some(mode)

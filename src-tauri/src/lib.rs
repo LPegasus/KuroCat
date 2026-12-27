@@ -12603,12 +12603,14 @@ fn win_try_acquire_named_mutex(name: &str) -> Result<usize, bool> {
     }
 }
 
+#[cfg(any(windows, target_os = "macos"))]
+mod ori;
 #[cfg(windows)]
-mod oli;
+mod ori_windows;
 
 #[cfg(windows)]
 fn win_signal_existing_instance() {
-    if oli::signal_preset() { return; }
+    if ori_windows::signal_preset() { return; }
     use windows_sys::Win32::Foundation::CloseHandle;
     use windows_sys::Win32::System::Threading::{OpenEventW, SetEvent};
 
@@ -12629,7 +12631,7 @@ fn win_signal_existing_instance() {
 
 #[cfg(windows)]
 fn win_start_single_instance_wake_listener(app: AppHandle) {
-    if oli::oli_launcher().is_some() { return oli::start_preset_listener(app); }
+    if ori_windows::ori_launcher().is_some() { return ori_windows::start_preset_listener(app); }
     use windows_sys::Win32::Foundation::CloseHandle;
     use windows_sys::Win32::System::Threading::WaitForSingleObject;
 
@@ -13189,8 +13191,12 @@ pub fn run() {
     let mut initial_wardrobe = wardrobe::load_wardrobe_state();
     let dropin_updated_settings =
         wardrobe::ingest_dropin_packs(&mut initial_wardrobe, &mut initial_settings);
+    #[cfg(any(windows, target_os = "macos"))]
+    let dropin_updated_settings = ori::install_bundled_skins(
+        &mut initial_wardrobe, &mut initial_settings, is_first_run && !dropin_updated_settings,
+    ) || dropin_updated_settings;
     #[cfg(windows)]
-    let dropin_updated_settings = oli::prepare_profile(
+    let dropin_updated_settings = ori_windows::prepare_profile(
         &mut initial_settings, &mut initial_wardrobe, is_first_run,
         !handoff.waited_for_prev && !unlock_requested, dropin_updated_settings,
     );
@@ -13930,7 +13936,7 @@ pub fn run() {
             }
 
             #[cfg(windows)]
-            if oli::oli_launcher().is_none() {
+            if ori_windows::ori_launcher().is_none() {
                 let sync_handle = app.handle().clone();
                 let _ = std::thread::Builder::new()
                     .name("kuro-autostart-sync".to_string())

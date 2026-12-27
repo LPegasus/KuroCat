@@ -1,14 +1,15 @@
+import { normalizeOriRig } from './rigNames';
 import { Euler, MathUtils, Quaternion, type Object3D, type Vector3 } from 'three';
 import type { Character3DFrameState } from '../../customCharacterTypes';
 import type { ArmChainRig, GlbHumanoidRig } from '../../glbCharacter3d';
-import { OliExpressions } from './expressions';
+import { OriExpressions } from './expressions';
 import { liftChin } from './gaze';
 
 /** Vertical distance from the rig's Hand joint to the bottom of its pads. */
 const PAD_HEIGHT = 0.084;
 
-export class OliPose {
-  private readonly face: OliExpressions;
+export class OriPose {
+  private readonly face: OriExpressions;
   private readonly pinnae: Object3D[] = [];
   private readonly padAngle = new Euler();
   private readonly padRotation = new Quaternion();
@@ -19,8 +20,9 @@ export class OliPose {
   private rightContact = false;
 
   constructor(scene: Object3D) {
-    this.face = new OliExpressions(scene);
-    for (const name of ['OliPinnaL', 'OliPinnaR']) {
+    normalizeOriRig(scene);
+    this.face = new OriExpressions(scene);
+    for (const name of ['OriPinnaL', 'OriPinnaR']) {
       const ear = scene.getObjectByName(name);
       if (ear) this.pinnae.push(ear);
     }

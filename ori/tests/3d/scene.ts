@@ -1,6 +1,6 @@
 import { Vector3 } from 'three';
 import { KuroCatEngine3D } from '../../../src/catEngine3d';
-import { OLI_3D } from '../../../src/oli/identity';
+import { ORI_3D } from '../../../src/ori/identity';
 
 function check(ok: unknown, message: string) {
   if (!ok) throw Error(message);
@@ -9,7 +9,7 @@ function check(ok: unknown, message: string) {
 async function verify() {
   const pet: any = new KuroCatEngine3D(document.querySelector('canvas')!, { embedded: true });
   pet.maxDprCap = 1;
-  pet.setCatSkin({ name: 'Oli', id: OLI_3D, pattern: 'tuxedo', furColor: '#202020', eyeColorTop: '#6d8050', pawColor: '#fff', builtin: false });
+  pet.setCatSkin({ name: 'Ori', id: ORI_3D, pattern: 'tuxedo', furColor: '#202020', eyeColorTop: '#6d8050', pawColor: '#fff', builtin: false });
   pet.setKeyboardConfig('108', 'cat');
   pet.setTailKeyConfig('smart', []);
   pet.showKeyBubbles = false;
@@ -20,7 +20,7 @@ async function verify() {
       pet.setPlazaCustomCharacter({ kind: 'glb_3d', id, glb3d: (window as any).input }, { onError: reject });
     });
   }
-  await mount(OLI_3D);
+  await mount(ORI_3D);
   let now = performance.now();
   Object.defineProperty(performance, 'now', { value: () => now, configurable: true });
   const tick = (frames = 1) => {
@@ -35,21 +35,21 @@ async function verify() {
   const node = (name: string) => scene.getObjectByName(name);
   tick(25);
   adapter.update({ ...pet.customFrameState, blinkAmt: 1 });
-  check(node('OliLidL').visible && node('OliLidR').visible, 'Blink');
+  check(node('OriLidL').visible && node('OriLidR').visible, 'Blink');
   adapter.update({ ...pet.customFrameState, blinkAmt: 0 });
-  check(!node('OliLidL').visible && !node('OliLidR').visible, 'Reopen');
+  check(!node('OriLidL').visible && !node('OriLidR').visible, 'Reopen');
   pet.onWindowCursor(0.49, -1.2, false);
   tick(60);
   check(rig.bones.head.rotation.x < -0.35, 'Cursor above head');
-  for (const ear of ['OliPinnaL', 'OliPinnaR']) {
+  for (const ear of ['OriPinnaL', 'OriPinnaR']) {
     check(node(ear).rotation.x > 0.1 && node(ear).rotation.x < 0.31, ear + ' pitch');
   }
   pet.onWindowCursor(0.49, 0.37, false);
   pet.triggerHappyDemo();
   tick(5);
-  check(node('OliLick').visible, 'Lick');
+  check(node('OriLick').visible, 'Lick');
   tick(30);
-  check(!node('OliLick').visible, 'Lick reset');
+  check(!node('OriLick').visible, 'Lick reset');
   pet.setDragging(true);
   for (const velocity of [1.5, -1.5, 1.5, -1.5]) {
     pet.updateDragVelocity(velocity, 0);
@@ -57,11 +57,11 @@ async function verify() {
   }
   pet.setDragging(false);
   tick(25);
-  check(pet.customFrameState.dizzyAmt > 0.8 && adapter.oli.face.strength.value > 0.8, 'Shake');
+  check(pet.customFrameState.dizzyAmt > 0.8 && adapter.ori.face.strength.value > 0.8, 'Shake');
   pet.renderer.debug.onShaderError = () => { throw Error('GLSL failed to compile'); };
   pet.renderer.render(pet.scene, pet.camera);
   tick(285);
-  check(adapter.oli.face.strength.value === 0, 'Dizzy recovered');
+  check(adapter.ori.face.strength.value === 0, 'Dizzy recovered');
 
   const gap = (key: string, side: string) => {
     const arm = side === 'L' ? rig.viewerLeftArm : rig.viewerRightArm;
@@ -116,14 +116,14 @@ async function verify() {
   pet.onKeyDown(81);
   pet.setPrivacyMode(true);
   tick(24);
-  check(node('OliLidL').visible && !pet.paws.L.down && !pet.paws.R.down, 'Privacy clears strokes');
+  check(node('OriLidL').visible && !pet.paws.L.down && !pet.paws.R.down, 'Privacy clears strokes');
   pet.setPrivacyMode(false);
   tick(60);
   pet.onKeyDown(65);
   await mount('control-id');
-  check(!pet.oli && !pet.paws.L.down && !pet.paws.R.down, 'Switch clears strokes');
+  check(!pet.ori && !pet.paws.L.down && !pet.paws.R.down, 'Switch clears strokes');
   const other = pet.getActiveCustomAdapter();
-  check(!other.oli && !other.loadedScene.getObjectByName('OliContact'), 'Other GLB remains unmodified');
+  check(!other.ori && !other.loadedScene.getObjectByName('OriContact'), 'Other GLB remains unmodified');
   pet.onKeyDown(65);
   pet.onKeyUp(65);
   check(!pet.paws.L.down && !pet.paws.R.down, 'Other GLB releases immediately');
