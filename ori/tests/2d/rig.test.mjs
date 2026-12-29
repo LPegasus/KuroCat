@@ -129,11 +129,12 @@ test('mouse foreleg covers the chest, keeps the paw rigid and lands on the movin
       assert.equal(input.mouseActive, true);
       const draws = [];
       ctx.drawImage = (img) => draws.push([img, ctx.pad]);
-      ctx.translate = ctx.rotate = () => {};
+      ctx.translate = ctx.rotate = ctx.beginPath = ctx.moveTo = ctx.lineTo = () => {};
+      ctx.bezierCurveTo = ctx.closePath = ctx.clip = () => {};
       rig.drawShoulders(ctx, 'shoulder', 256, 1);
       rig.drawMousePaw(ctx, 'paw', 256, 1, press);
-      assert.deepEqual(draws.map(d => d[0]), ['shoulder', 'shoulder', 'paw', 'paw', 'paw']);
-      const root = draws[3][1](253, 507);
+      assert.deepEqual(draws.map(d => d[0]), ['shoulder', 'shoulder', 'paw', 'paw']);
+      const root = draws[2][1](253, 507);
       assert.ok(Math.abs(root.x - (269 - 512) / 4) < 1e-6);
       assert.ok(Math.abs(root.y - (629 - 512) / 4) < 1e-6);
       const tip = ctx.pad(253, 948), wrist = ctx.pad(253, 864);

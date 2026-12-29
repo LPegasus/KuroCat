@@ -127,6 +127,12 @@ export class OriRig2D {
     }
   }
 
+  private mousePoint(ctx: CanvasRenderingContext2D, press: number) {
+    if (!this.mouse || !this.desk) return;
+    const target = { x: this.mouse.x, y: this.mouse.y - 5 * (1 - press) };
+    return ctx.getTransform().inverse().multiply(this.desk).transformPoint(target);
+  }
+
   // Ori's 1024px overlay contains two stationary shoulders. During a reach
   // rotate just the mouse-side shoulder with the arm, above the base coat.
   drawShoulders(ctx: CanvasRenderingContext2D, overlay: HTMLImageElement, size: number, blend: number) {
@@ -134,15 +140,16 @@ export class OriRig2D {
     ctx.drawImage(overlay, 512, 0, 512, 1024, 0, -half, half, size);
     ctx.save();
     ctx.translate(size * (-.245 + .012 * blend), size * (.13 - .009 * blend));
-    ctx.rotate(.82 * blend);
+    const local = this.mousePoint(ctx, 0);
+    const angle = local ? -Math.atan2(local.x, local.y) : 0;
+    ctx.rotate(clamp(angle * .78, -.45, .9) * blend);
     ctx.drawImage(overlay, 0, 0, 512, 1024, -.255 * size, -.63 * size, half, size);
     ctx.restore();
   }
 
   drawMousePaw(ctx: CanvasRenderingContext2D, image: HTMLImageElement, size: number, blend: number, press: number) {
-    if (!this.mouse || !this.desk) return;
-    const local = ctx.getTransform().inverse().multiply(this.desk).transformPoint(this.mouse);
-    drawOriMousePaw(ctx, image, size, local, blend, press);
+    const local = this.mousePoint(ctx, press);
+    if (local) drawOriMousePaw(ctx, image, size, local, blend);
   }
 
   drawPaw(

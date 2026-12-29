@@ -96,13 +96,13 @@ export function drawOriReach(
 // typing pose. Anchor its upper arm inside the chest and keep the paw rigid.
 export function drawOriMousePaw(
   ctx: CanvasRenderingContext2D, image: HTMLImageElement, size: number,
-  point: DOMPoint, blend: number, press: number,
+  point: DOMPoint, blend: number,
 ) {
   const k = size / 1024;
   const t = ease(blend);
   const sx = (269 - 512) * k, sy = (629 - 512) * k;
   const x = (288 - 512) * k * (1 - t) + point.x * t;
-  const y = (909 - 512) * k * (1 - t) + (point.y - (5 - 5 * press)) * t
+  const y = (909 - 512) * k * (1 - t) + point.y * t
     - 12 * Math.sin(t * Math.PI);
   const angle = -Math.atan2(x - sx, y - sy);
   const toeAngle = angle * .74;
@@ -113,9 +113,16 @@ export function drawOriMousePaw(
 
   ctx.save();
   ctx.transform(ax, ay, bx, by, wx - ax * tx - bx * wrist, wy - ay * tx - by * wrist);
-  // Keep the faded shoulder edge short, even at maximum extension.
-  ctx.drawImage(image, 161, 410, 187, 128, 161, 479, 187, 59);
-  ctx.drawImage(image, 161, 537, 187, wrist - 535, 161, 537, 187, wrist - 535);
+  // Taper the top corners into the shoulder fur on short reaches.
+  ctx.beginPath();
+  ctx.moveTo(161, wrist + 2);
+  ctx.lineTo(161, 744);
+  ctx.bezierCurveTo(194, 586, 209, 507, 254, 487);
+  ctx.bezierCurveTo(304, 482, 343, 536, 344, 607);
+  ctx.lineTo(348, wrist + 2);
+  ctx.closePath();
+  ctx.clip();
+  ctx.drawImage(image, 161, 480, 187, wrist - 478, 161, 480, 187, wrist - 478);
   ctx.restore();
   ctx.save();
   ctx.transform(ax, ay, -ay, ax, x - ax * tx + ay * ty, y - ay * tx - ax * ty);
