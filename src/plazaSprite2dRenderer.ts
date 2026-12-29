@@ -359,8 +359,17 @@ export class PlazaSprite2DRenderer {
       this.drawLayer(ctx, 'blink', tf.boxSize);
     }
 
-    this.drawLayer(ctx, 'overlay', tf.boxSize);
+    const overlay = this.images.get('overlay');
+    if (state.ori && overlay && this.oriMousePose(state)) {
+      state.ori.drawShoulders(ctx, overlay, tf.boxSize, this.mouseBlend);
+    } else {
+      this.drawLayer(ctx, 'overlay', tf.boxSize);
+    }
     ctx.restore();
+  }
+
+  private oriMousePose(state: PlazaSprite2DFrameState) {
+    return state.ori?.mouse && this.mouseBlend > .03 ? this.images.get('leftPawMouse') : undefined;
   }
 
   /** Layer 3 (in front of keyboard): left & right paws slapping real pressed keys or gripping the desk mouse. */
@@ -385,7 +394,10 @@ export class PlazaSprite2DRenderer {
 
     const lpRef = this.spec.layers.leftPaw;
     const left = this.images.get('leftPaw');
-    if (state.ori?.left && left) {
+    const mousePaw = this.oriMousePose(state);
+    if (mousePaw && state.ori) {
+      state.ori.drawMousePaw(ctx, mousePaw, tf.boxSize, mb, this.mousePress);
+    } else if (state.ori?.left && left) {
       state.ori.drawPaw(ctx, left, tf.boxSize, 'left', lpRef?.restDeg);
     } else if (mb > 0.25 && this.images.has('leftPawMouse')) {
       // Tier 1: Author-drawn dedicated mouse-holding paw layer with bounded live mouse delta tracking

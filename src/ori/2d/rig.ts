@@ -1,7 +1,7 @@
 import type { KeyboardLayoutDef, KeyboardLayoutId, KeySpec } from '../../keyboardLayout';
 import type { PlazaSprite2DFrameState } from '../../plazaSprite2dRenderer';
 import type { DizzyState } from './dizzy';
-import { drawOriReach, OriFinger2D } from './paws';
+import { drawOriMousePaw, drawOriReach, OriFinger2D } from './paws';
 
 type Side = 'left' | 'right';
 type Point = { x: number; y: number };
@@ -37,6 +37,7 @@ export class OriRig2D {
   private lean = 0;
   private dip = 0;
   private desk?: DOMMatrix;
+  mouse?: Point;
   left?: Contact;
   right?: Contact;
   dizzy?: DizzyState;
@@ -45,7 +46,7 @@ export class OriRig2D {
     this.fingers.left.clear();
     this.fingers.right.clear();
     this.lean = this.dip = 0;
-    this.desk = this.left = this.right = this.dizzy = undefined;
+    this.mouse = this.desk = this.left = this.right = this.dizzy = undefined;
   }
 
   hit(key: KeySpec, now: number, layout: KeyboardLayoutId, catFacing: boolean, xFromCenter: number): Side {
@@ -92,12 +93,13 @@ export class OriRig2D {
       state.sleepAmount < .45 && frame.peek < .35;
     this.left = playing ? this.contact('left', frame) : undefined;
     this.right = playing ? this.contact('right', frame) : undefined;
-    this.desk = this.left || this.right ? ctx.getTransform() : undefined;
+    this.mouse = playing && !this.left ? state.mouseTarget ?? undefined : undefined;
+    this.desk = this.left || this.right || this.mouse ? ctx.getTransform() : undefined;
     if (!playing) return;
     state.leftTapTarget = this.left?.reach ?? 0;
     state.rightTapTarget = this.right?.reach ?? 0;
     state.leftOffsetX = state.rightOffsetX = 0;
-    if (this.desk) state.mouseActive = false;
+    if (this.left || this.right) state.mouseActive = false;
   }
 
   adjustBody(state: PlazaSprite2DFrameState, body: BodyTransform, keyboardShown: boolean): void {
@@ -123,6 +125,24 @@ export class OriRig2D {
       const hem = boxSize * (.341 * sy * Math.cos(body.rot) - .306 * sx * Math.abs(Math.sin(body.rot)));
       body.cy = Math.max(body.cy, kbTop + 8 - hem);
     }
+  }
+
+  // Ori's 1024px overlay contains two stationary shoulders. During a reach
+  // rotate just the mouse-side shoulder with the arm, above the base coat.
+  drawShoulders(ctx: CanvasRenderingContext2D, overlay: HTMLImageElement, size: number, blend: number) {
+    const half = size / 2;
+    ctx.drawImage(overlay, 512, 0, 512, 1024, 0, -half, half, size);
+    ctx.save();
+    ctx.translate(size * (-.245 + .012 * blend), size * (.13 - .009 * blend));
+    ctx.rotate(.82 * blend);
+    ctx.drawImage(overlay, 0, 0, 512, 1024, -.255 * size, -.63 * size, half, size);
+    ctx.restore();
+  }
+
+  drawMousePaw(ctx: CanvasRenderingContext2D, image: HTMLImageElement, size: number, blend: number, press: number) {
+    if (!this.mouse || !this.desk) return;
+    const local = ctx.getTransform().inverse().multiply(this.desk).transformPoint(this.mouse);
+    drawOriMousePaw(ctx, image, size, local, blend, press);
   }
 
   drawPaw(

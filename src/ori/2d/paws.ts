@@ -91,3 +91,34 @@ export function drawOriReach(
   ctx.drawImage(image, cropX, wrist, width, 1024 - wrist, cropX, wrist, width, 1024 - wrist);
   ctx.restore();
 }
+
+// The extended mouse pose has a different shoulder, wrist and toe from the
+// typing pose. Anchor its upper arm inside the chest and keep the paw rigid.
+export function drawOriMousePaw(
+  ctx: CanvasRenderingContext2D, image: HTMLImageElement, size: number,
+  point: DOMPoint, blend: number, press: number,
+) {
+  const k = size / 1024;
+  const t = ease(blend);
+  const sx = (269 - 512) * k, sy = (629 - 512) * k;
+  const x = (288 - 512) * k * (1 - t) + point.x * t;
+  const y = (909 - 512) * k * (1 - t) + (point.y - (5 - 5 * press)) * t
+    - 12 * Math.sin(t * Math.PI);
+  const angle = -Math.atan2(x - sx, y - sy);
+  const toeAngle = angle * .74;
+  const ax = Math.cos(toeAngle) * k, ay = Math.sin(toeAngle) * k;
+  const tx = 253, ty = 948, wrist = 864, shoulder = 507;
+  const wx = x + (ty - wrist) * ay, wy = y - (ty - wrist) * ax;
+  const bx = (wx - sx) / (wrist - shoulder), by = (wy - sy) / (wrist - shoulder);
+
+  ctx.save();
+  ctx.transform(ax, ay, bx, by, wx - ax * tx - bx * wrist, wy - ay * tx - by * wrist);
+  // Keep the faded shoulder edge short, even at maximum extension.
+  ctx.drawImage(image, 161, 410, 187, 128, 161, 479, 187, 59);
+  ctx.drawImage(image, 161, 537, 187, wrist - 535, 161, 537, 187, wrist - 535);
+  ctx.restore();
+  ctx.save();
+  ctx.transform(ax, ay, -ay, ax, x - ax * tx + ay * ty, y - ay * tx - ax * ty);
+  ctx.drawImage(image, 161, wrist, 187, 1024 - wrist, 161, wrist, 187, 1024 - wrist);
+  ctx.restore();
+}

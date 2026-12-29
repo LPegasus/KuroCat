@@ -116,3 +116,32 @@ test('the photographed lower edge stays behind the keyboard during pickup', () =
     assert.ok(body.cy + seam >= 300);
   }
 });
+
+test('mouse foreleg covers the chest, keeps the paw rigid and lands on the moving mouse', () => {
+  const ctx = recorder();
+  const rig = new OriRig2D();
+  const frame = keyboard();
+  for (const x of [-192, -168, -134]) {
+    for (const press of [0, 1]) {
+      const mouseTarget = { x, y: 109 };
+      const input = { ...state, mouseActive: true, mouseTarget };
+      rig.beginFrame(ctx, input, frame, idle);
+      assert.equal(input.mouseActive, true);
+      const draws = [];
+      ctx.drawImage = (img) => draws.push([img, ctx.pad]);
+      ctx.translate = ctx.rotate = () => {};
+      rig.drawShoulders(ctx, 'shoulder', 256, 1);
+      rig.drawMousePaw(ctx, 'paw', 256, 1, press);
+      assert.deepEqual(draws.map(d => d[0]), ['shoulder', 'shoulder', 'paw', 'paw', 'paw']);
+      const root = draws[3][1](253, 507);
+      assert.ok(Math.abs(root.x - (269 - 512) / 4) < 1e-6);
+      assert.ok(Math.abs(root.y - (629 - 512) / 4) < 1e-6);
+      const tip = ctx.pad(253, 948), wrist = ctx.pad(253, 864);
+      assert.ok(Math.abs(tip.x - x) < 1e-6);
+      assert.ok(Math.abs(tip.y - 104 - press * 5) < 1e-6);
+      assert.ok(Math.abs(Math.hypot(tip.x - wrist.x, tip.y - wrist.y) - 21) < 1e-6);
+    }
+  }
+  rig.beginFrame(ctx, { ...state, privacyMode: true, mouseTarget: { x: 0, y: 0 } }, frame, idle);
+  assert.equal(rig.mouse, undefined);
+});
