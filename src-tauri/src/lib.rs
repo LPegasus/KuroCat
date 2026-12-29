@@ -7600,7 +7600,8 @@ fn is_allowed_release_url(url: &str) -> bool {
     if u.chars().any(|c| c.is_control() || c.is_whitespace()) {
         return false;
     }
-    u.starts_with("https://github.com/qianyiai/KuroCat/")
+    u.starts_with(updater::ori_updates::RELEASES)
+        || u.starts_with("https://github.com/qianyiai/KuroCat/")
         || u.starts_with("https://kurocat.org/")
         || u.starts_with("https://cnb.cool/kurocat/KuroCat/")
 }
@@ -7610,6 +7611,8 @@ fn open_release_page(url: Option<String>) {
     let candidate = url.as_deref().unwrap_or("");
     let safe = if is_allowed_release_url(candidate) {
         candidate.trim()
+    } else if updater::ori_updates::ENABLED {
+        updater::ori_updates::LATEST
     } else {
         "https://github.com/qianyiai/KuroCat/releases/latest"
     };

@@ -9669,7 +9669,7 @@ function openUpdateChangelogUrl(): void {
   const url =
     latestUpdateInfo?.changelogUrl ||
     latestUpdateInfo?.releaseUrl ||
-    'https://github.com/qianyiai/KuroCat/releases/latest';
+    'https://github.com/LPegasus/KuroCat/releases/latest';
   if (isTauriRuntime) {
     void invoke('open_release_page', { url });
   } else {
@@ -9869,6 +9869,11 @@ function handleUpdateProgressEvent(ev: UpdateProgressEvent, fromManual = false):
           });
         }
       }
+      break;
+    case 'download_opened':
+      updateBusy = false;
+      setUpdateHint(`⬆ v${ev.info?.latestVersion}`, 'ready');
+      showUpdateToast(ev.message, { autoHideMs: 5200, kind: 'transient' });
       break;
     case 'up_to_date':
       updateBusy = false;

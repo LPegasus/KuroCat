@@ -23,7 +23,14 @@ const BG_UPDATE_BASE_INTERVAL_SECS: u64 = 30 * 60;
 const BG_UPDATE_JITTER_SECS: u64 = 3 * 60;
 const BG_UPDATE_SLEEP_STEP_SECS: u64 = 60;
 
-pub const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
+#[path = "ori_updates.rs"]
+pub(crate) mod ori_updates;
+
+pub const CURRENT_VERSION: &str = if ori_updates::ENABLED {
+    ori_updates::VERSION
+} else {
+    env!("CARGO_PKG_VERSION")
+};
 
 static LATEST_UPDATE_CACHE: OnceLock<Mutex<Option<UpdateInfo>>> = OnceLock::new();
 static PENDING_FIRST_RUN: AtomicBool = AtomicBool::new(false);
@@ -202,6 +209,9 @@ fn build_official_latest_headers_win(is_first: bool, client_uid: &str) -> String
 /// the persistent anonymous installation UID exists locally.
 /// Existing installations already have `settings.json`, so `is_fresh_install` is false.
 pub fn init_first_run_flag(is_fresh_install: bool) {
+    if ori_updates::ENABLED {
+        return;
+    }
     let _ = get_or_create_client_uid();
     let marker = first_run_marker_path();
     if is_fresh_install {
@@ -2112,6 +2122,9 @@ fn fetch_latest_release_json(background: bool) -> Result<String, String> {
 }
 
 fn check_latest_update_inner(background: bool) -> Result<UpdateInfo, String> {
+    if ori_updates::ENABLED {
+        return ori_updates::check(background);
+    }
     let raw_json = fetch_latest_release_json(background)?;
     let rel: GhRelease = serde_json::from_str(&raw_json)
         .map_err(|e| format!("解析最新版本信息失败: {}", e))?;
@@ -2634,6 +2647,9 @@ fn install_macos_update(app: &AppHandle, info: &UpdateInfo) -> Result<(), String
 }
 
 pub fn perform_update_install(app: &AppHandle, info: UpdateInfo) -> Result<(), String> {
+    if ori_updates::ENABLED {
+        return ori_updates::open_download(app, &info);
+    }
     if !info.has_update {
         emit_progress(
             app,

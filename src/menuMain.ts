@@ -197,7 +197,7 @@ interface UpdateInfo {
 }
 
 interface UpdateProgressEvent {
-  stage: 'checking' | 'available' | 'up_to_date' | 'downloading' | 'verifying' | 'installing' | 'error';
+  stage: 'checking' | 'available' | 'up_to_date' | 'download_opened' | 'downloading' | 'verifying' | 'installing' | 'error';
   message: string;
   info?: UpdateInfo | null;
 }
@@ -4324,7 +4324,7 @@ async function bootstrap(): Promise<void> {
           const url =
             cachedUpdateInfo?.changelogUrl ||
             cachedUpdateInfo?.releaseUrl ||
-            'https://github.com/qianyiai/KuroCat/releases/latest';
+            'https://github.com/LPegasus/KuroCat/releases/latest';
           void invoke('open_release_page', { url });
           closeMenu();
           break;
@@ -5613,7 +5613,7 @@ async function bootstrap(): Promise<void> {
     ) {
       updateBusy = true;
       renderFooterUpdateState(t('menu.checking_short'), true);
-    } else if (ev.payload.stage === 'up_to_date' || ev.payload.stage === 'error') {
+    } else if (ev.payload.stage === 'up_to_date' || ev.payload.stage === 'download_opened' || ev.payload.stage === 'error') {
       updateBusy = false;
       renderFooterUpdateState();
     }

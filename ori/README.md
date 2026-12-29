@@ -18,7 +18,9 @@
 | Windows | `%APPDATA%\kuro-cat-pet\dropin-packs` |
 | macOS | `~/Library/Application Support/kuro-cat-pet/dropin-packs` |
 
-内置更新器仍指向官方发行渠道，安装官方更新可能覆盖定制功能。请从本 Fork 的发行页获取新版。
+从 **Ori 5.2.7.2** 起，Windows 和 Mac 的后台检测与手动检查只读取 [LPegasus/KuroCat 的最新正式版](https://github.com/LPegasus/KuroCat/releases/latest)。点击更新后会在浏览器下载对应的 ZIP 或 DMG，退出后再替换程序。连接失败时不会切换到官方渠道。5.2.7.1 及更早版本需从上方链接手动升级一次。
+
+发布新版时，调整 [ori_updates.rs](../src-tauri/src/ori_updates.rs) 的 VERSION 末位，按 `ori-主版本.次版本.补丁.修订号` 打标签。保留工作流的 Windows 和 macOS 文件名。macOS 可运行 `cargo test --manifest-path src-tauri/Cargo.toml --lib updater::ori_updates`。Windows 测试程序需要与桌面端一致的 Common Controls v6 清单。前面三段跟随 KuroCat 的 Cargo 版本。
 
 ## 代码隔离
 
