@@ -15,12 +15,15 @@
     <a href="./README.es.md">Español</a> &nbsp;·&nbsp;
     <a href="./README.pt-BR.md">Português</a> &nbsp;·&nbsp;
     <a href="./README.ru.md">Русский</a> &nbsp;·&nbsp;
-    <a href="./README.de.md">Deutsch</a>
+    <a href="./README.de.md">Deutsch</a> &nbsp;·&nbsp;
+    <a href="./README.vi.md">Tiếng Việt</a> &nbsp;·&nbsp;
+    <a href="./README.id.md">Bahasa Indonesia</a> &nbsp;·&nbsp;
+    <a href="./README.th.md">ภาษาไทย</a>
   </p>
 
   <p>
     <a href="https://kurocat.org/ja/"><img src="https://img.shields.io/badge/Website-kurocat.org-d4f044?style=flat-square&logo=googlechrome&logoColor=111" alt="Official Website" height="19" /></a>
-    <a href="https://kurocat.org/skills/?lang=en"><img src="https://img.shields.io/badge/Skills-%2Fskills-d4f044?style=flat-square&amp;labelColor=18181b" alt="KuroCat スキル広場" height="19" /></a>
+    <a href="https://kurocat.org/skills/?lang=ja"><img src="https://img.shields.io/badge/Skills-%2Fskills-d4f044?style=flat-square&amp;labelColor=18181b" alt="KuroCat スキル広場" height="19" /></a>
     <a href="https://kurocat.org/skins/?lang=ja"><img src="https://img.shields.io/badge/Skins-%2Fskins-d4f044?style=flat-square&amp;labelColor=18181b" alt="KuroCat スキン広場" height="19" /></a>
     <a href="https://github.com/qianyiai/KuroCat/stargazers"><img src="https://img.shields.io/github/stars/qianyiai/KuroCat?style=flat-square&color=eab308" alt="GitHub Stars" height="19" /></a>
     <a href="https://github.com/qianyiai/KuroCat/releases/latest"><img src="https://img.shields.io/github/v/release/qianyiai/KuroCat?style=flat-square&color=38bdf8" alt="Latest Release" height="19" /></a>
@@ -31,7 +34,7 @@
   <p>
     <sub>
       <a href="https://kurocat.org/ja/"><strong>🌐&nbsp;3D体験</strong></a> ·
-      <a href="https://kurocat.org/skills/?lang=en"><strong>🧩&nbsp;スキル広場</strong></a> ·
+      <a href="https://kurocat.org/skills/?lang=ja"><strong>🧩&nbsp;スキル広場</strong></a> ·
       <a href="https://kurocat.org/skins/?lang=ja"><strong>🎨&nbsp;スキン広場</strong></a> ·
       <a href="#download"><strong>📥&nbsp;ダウンロード</strong></a> ·
       <a href="https://kurocat.org/ja/vs/bongo-cat/"><strong>⚡&nbsp;vs Bongo Cat</strong></a> ·
@@ -42,12 +45,10 @@
   </p>
 </div>
 
-> 🚨 **偽サイト `kurocat.net` 厳禁！** 公式：[**kurocat.org**](https://kurocat.org/ja/) · [GitHub](https://github.com/qianyiai/KuroCat) · [**偽サイト警告**](https://kurocat.org/ja/security/) · [`SECURITY.md`](../../.github/SECURITY.md)
-
 ## 🎬 実機デモ &nbsp;<a href="https://trendshift.io/repositories/372353?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-372353" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/372353/daily?language=TypeScript" alt="qianyiai/KuroCat | Trendshift" width="155" height="34" align="absmiddle" /></a>&nbsp;<a href="https://trendshift.io/repositories/372353?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-372353" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/372353/daily?language=Rust" alt="qianyiai/KuroCat | Trendshift Rust #8" width="155" height="34" align="absmiddle" /></a>
 
 <a href="https://kurocat.org/ja/" target="_blank" rel="noopener">
-  <img src="../hero-demo-en.webp" alt="KuroCat 実機デモ：3D 黒猫＋クジラ娘（大肥魚）リアルタイム連動" width="100%" />
+  <img src="../hero-demo-en.webp" alt="KuroCat 実機デモ：AI エージェントのタスク進捗リアルタイム表示＋7 キャラクターのシームレス着せ替え（黒猫・3D コミュニティスキン・大肥魚）＆パスワード入力時オート目隠し" width="100%" />
 </a>
 
 <p align="center">
@@ -60,77 +61,12 @@
 
 ---
 
-<a id="skills"></a>
-
-## 🧩 オープン スキル広場（スキルコード導入 · 完全オフラインサンドボックス · AI 共創）
-
-<a href="https://kurocat.org/skills/?lang=en" target="_blank" rel="noopener">
-  <img src="../skills-demo-en.webp" alt="KuroCat オープンスキル実機デモ：☕ 猫カフェバリスタ 3D 透過カウンター手淹れ＆ラテアート + 📊 今日のタイピング戦績 24時間グラフ＆シェアカード" width="100%" />
-</a>
-
-- **スキルコードで即導入 · 愛猫に自動適応**：右クリック → **「操作 → スキル」** に `KCS-` スキルコードを貼り付けるだけでオンデマンド導入（初期プリインストールゼロ）。すべてのスキルが現在育成中の猫（コミュニティスキン・アクセサリー含む）でリアルタイム動作します。
-- **初回 2 大公式スキル**：☕ **猫カフェバリスタ（`KCS-CAT-CAFE`）**（3D 透過カウンターでの放置ハンドドリップ・手描きラテアート 5 種・クリックして飲める 3 杯トレイ）＆ 📊 **今日のタイピング戦績（`KCS-DAILY-STATS`）**（24 時間推移グラフ・退勤リマインダー・1080×1440 専用シェアカード生成）。
-- **100% オープンソース · 外部通信ゼロの安全設計**：全スキルのソースコードを公開し、導入時に SHA-256 を検証。実行時は `connect-src 'none'` で外部通信を完全遮断し、パスワード入力中は自動一時停止・打鍵内容は一切記録しません。
-- **AI で簡単スキル制作 · ダブルチャネル投稿**：スキル広場内蔵の AI 開発プロンプトをコピーして好きな AI に渡すだけで新スキルを制作可能。[GitHub（`qianyiai/KuroCat-Skills`）](https://github.com/qianyiai/KuroCat-Skills) または [Tencent Cloud CNB](https://cnb.cool/kurocat/KuroCat/-/tree/skills-mirror) への PR 投稿で世界中のユーザーに共有できます！
-
-<p align="center">
-  <strong>🎬 <a href="https://kurocat.org/media/skills-v523-18s-en.mp4">18秒 猫カフェ＆打鍵戦績 1080P 60fps 音声付き動画を見る →</a></strong> &nbsp;·&nbsp;
-  <strong>🧩 <a href="https://kurocat.org/skills/?lang=en">オープン スキル広場を開く（kurocat.org/skills）→</a></strong><br />
-  <a href="https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/cat-cafe">☕ 猫カフェバリスタ</a> &nbsp;·&nbsp;
-  <a href="https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/daily-typing-report">📊 今日のタイピング戦績</a> &nbsp;·&nbsp;
-  <a href="https://kurocat.org/skills/?lang=en">✦ スキルを投稿</a> &nbsp;·&nbsp;
-  <a href="https://github.com/qianyiai/KuroCat-Skills">📦 スキル公式リポ</a>
-</p>
-
----
-
-<a id="skins"></a>
-
-## 🎨 コミュニティ スキン＆キャラ広場（無料お迎え · 猫工房 · AI 投稿）
-
-<a href="https://kurocat.org/skins/?lang=ja" target="_blank" rel="noopener">
-  <img src="../skins-plaza-demo-en.webp" alt="KuroCat コミュニティ スキン＆キャラ広場：3D/2D ペット無料お迎え・アクセサリー庫・ブラウザ工房・AI 自動投稿" width="100%" />
-</a>
-
-- **猫だけじゃない、コミュニティ作品を無料でお迎え**：**3D / 2D カスタム猫**や **オープンキャラ**（`sprite_2d` / `procedural_3d` / `glb_3d`：柴犬・メカ猫・アニメキャラ等）が満載。`KC-` お迎えコードをコピーして即デスクトップへ導入できます。
-- **頭・顔・首アクセサリー自由重ね付け**：天使の輪・シルクハット・サングラス・リボンなど、3D ボーン追従と 2D ベクター同期に対応し、スキンごとに個別保存。
-- **ブラウザ猫カスタム工房 &amp; AI ノーコード投稿**：インストール不要で毛色や表情を調整できるほか、写真やアイデアを `Claude / Cursor / DeepSeek` に送るだけで新作ペットを生成・公開できます。
-
-<p align="center">
-  <strong>🎨 <a href="https://kurocat.org/skins/?lang=ja">KuroCat スキン広場を開く（kurocat.org/skins）→</a></strong> &nbsp;·&nbsp;
-  <a href="https://kurocat.org/skins/?tab=accessories&amp;lang=ja">🎩 アクセサリー庫</a> &nbsp;·&nbsp;
-  <a href="https://kurocat.org/skins/?tab=studio&amp;lang=ja">🖌️ ブラウザ猫工房</a> &nbsp;·&nbsp;
-  <a href="https://kurocat.org/skins/?tab=api&amp;lang=ja">✦ AI ペット投稿</a>
-</p>
-
----
-
-<a id="fishing"></a>
-
-## ⛵ 3D / 2D デスクトップ帆船釣り＆猫おやつ（`v5.1.9` 新機能）
-
-<a href="https://kurocat.org/ja/#fishing-demo" target="_blank" rel="noopener">
-  <img src="../fishing-demo-en.webp" alt="KuroCat v5.1.9 デスクトップ帆船釣りデモ：自動＆手動緑バー釣り・サーモン猫おやつ幸運バフ・隠しドロップ" width="100%" />
-</a>
-
-- **タイピングで釣り竿獲得**：**500 打鍵**ごとに 1 投分を自動チャージ。右クリックで **3D / 2D 帆船**に乗ってデスクトップへ出航！
-- **自動＆手動デュアルモード**：作業中の放置オート釣りと、長押しで緑バーを操る手動リールバトルの両方に対応。
-- **釣果を即おやつに＋隠しドロップ**：釣れた魚を **サーモン / ロブスター猫おやつ** にして食べさせると **次 3 投の幸運バフ** が発動。レアな隠しイースターエッグも待っています！
-
-<p align="center">
-  <strong>🎬 <a href="https://kurocat.org/media/fishing-v519-18s-en.mp4">18秒 1080P 60fps 音声付きデモ動画を見る →</a></strong> &nbsp;·&nbsp;
-  <a href="https://kurocat.org/ja/#fishing-demo">⛵ 公式サイトで見る</a>
-</p>
-
----
-
 <a id="mcp"></a>
 
 ## <img src="../icon-ai-companion.svg" width="24" height="24" align="absmiddle" alt="" /> AI コーディング相棒 &amp; ワンプロンプト愛猫カスタム &nbsp;[![KuroCat MCP server on Glama](https://glama.ai/mcp/servers/qianyiai/KuroCat/badges/score.svg)](https://glama.ai/mcp/servers/qianyiai/KuroCat)
 
 ### 📡 エージェント連携・タスク進捗をデスクトップにリアルタイム表示（トークン消費ゼロ）
 
-<img src="../ai-companion-demo-en.webp" alt="KuroCat AI Coding Companion: live Agent task progress" width="100%" />
 
 - **マルチセッション同時表示**：猫の頭上に最大 4 件の Agent 進捗バブル（`💻 実装中` · `🧠 思考中` · `⏳ 承認待ち` · `✅ 完了` · `❌ エラー`）を上方向に自動スタック表示。
 - **別ウィンドウ作業中でも承認を見逃さない**：コーディング中は猫が自動でタイピング、承認待ちや完了時はカラー点灯＆通知音でお知らせします。
@@ -186,6 +122,70 @@ JSON 設定不要、Windows / macOS / Linux 共通。KuroCat はローカル **S
 
 ---
 
+<a id="skills"></a>
+
+## 🧩 オープン スキル広場（スキルコード導入 · 完全オフラインサンドボックス · AI 共創）
+
+<a href="https://kurocat.org/skills/?lang=ja" target="_blank" rel="noopener">
+  <img src="../skills-demo-en.webp" alt="KuroCat オープンスキル実機デモ：☕ 猫カフェバリスタ 3D 透過カウンター手淹れ＆ラテアート + 📊 今日のタイピング戦績 24時間グラフ＆シェアカード" width="100%" />
+</a>
+
+- **スキルコードで即導入 · 愛猫に自動適応**：右クリック → **「操作 → スキル」** に `KCS-` スキルコードを貼り付けるだけでオンデマンド導入（初期プリインストールゼロ）。すべてのスキルが現在育成中の猫（コミュニティスキン・アクセサリー含む）でリアルタイム動作します。
+- **初回 2 大公式スキル**：☕ **猫カフェバリスタ（`KCS-CAT-CAFE`）**（3D 透過カウンターでの放置ハンドドリップ・手描きラテアート 5 種・クリックして飲める 3 杯トレイ）＆ 📊 **今日のタイピング戦績（`KCS-DAILY-STATS`）**（24 時間推移グラフ・退勤リマインダー・1080×1440 専用シェアカード生成）。
+- **100% オープンソース · 外部通信ゼロの安全設計**：全スキルのソースコードを公開し、導入時に SHA-256 を検証。実行時は `connect-src 'none'` で外部通信を完全遮断し、パスワード入力中は自動一時停止・打鍵内容は一切記録しません。
+- **AI で簡単スキル制作 · ダブルチャネル投稿**：スキル広場内蔵の AI 開発プロンプトをコピーして好きな AI に渡すだけで新スキルを制作可能。[GitHub（`qianyiai/KuroCat-Skills`）](https://github.com/qianyiai/KuroCat-Skills) または [Tencent Cloud CNB](https://cnb.cool/kurocat/KuroCat/-/tree/skills-mirror) への PR 投稿で世界中のユーザーに共有できます！
+
+<p align="center">
+  <strong>🎬 <a href="https://kurocat.org/media/skills-v523-18s-en.mp4">18秒 猫カフェ＆打鍵戦績 1080P 60fps 音声付き動画を見る →</a></strong> &nbsp;·&nbsp;
+  <strong>🧩 <a href="https://kurocat.org/skills/?lang=ja">オープン スキル広場を開く（kurocat.org/skills）→</a></strong><br />
+  <a href="https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/cat-cafe">☕ 猫カフェバリスタ</a> &nbsp;·&nbsp;
+  <a href="https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/daily-typing-report">📊 今日のタイピング戦績</a> &nbsp;·&nbsp;
+  <a href="https://kurocat.org/skills/?lang=ja">✦ スキルを投稿</a> &nbsp;·&nbsp;
+  <a href="https://github.com/qianyiai/KuroCat-Skills">📦 スキル公式リポ</a>
+</p>
+
+---
+
+<a id="skins"></a>
+
+## 🎨 コミュニティ スキン＆キャラ広場（無料お迎え · 猫工房 · AI 投稿）
+
+<a href="https://kurocat.org/skins/?lang=ja" target="_blank" rel="noopener">
+  <img src="../skins-plaza-demo-en.webp" alt="KuroCat コミュニティ スキン＆キャラ広場：3D/2D ペット無料お迎え・アクセサリー庫・ブラウザ工房・AI 自動投稿" width="100%" />
+</a>
+
+- **猫だけじゃない、コミュニティ作品を無料でお迎え**：**3D / 2D カスタム猫**や **オープンキャラ**（`sprite_2d` / `procedural_3d` / `glb_3d`：柴犬・メカ猫・アニメキャラ等）が満載。`KC-` お迎えコードをコピーして即デスクトップへ導入できます。
+- **頭・顔・首アクセサリー自由重ね付け**：天使の輪・シルクハット・サングラス・リボンなど、3D ボーン追従と 2D ベクター同期に対応し、スキンごとに個別保存。
+- **ブラウザ猫カスタム工房 &amp; AI ノーコード投稿**：インストール不要で毛色や表情を調整できるほか、写真やアイデアを `Claude / Cursor / DeepSeek` に送るだけで新作ペットを生成・公開できます。
+
+<p align="center">
+  <strong>🎨 <a href="https://kurocat.org/skins/?lang=ja">KuroCat スキン広場を開く（kurocat.org/skins）→</a></strong> &nbsp;·&nbsp;
+  <a href="https://kurocat.org/skins/?tab=accessories&amp;lang=ja">🎩 アクセサリー庫</a> &nbsp;·&nbsp;
+  <a href="https://kurocat.org/skins/?tab=studio&amp;lang=ja">🖌️ ブラウザ猫工房</a> &nbsp;·&nbsp;
+  <a href="https://kurocat.org/skins/?tab=api&amp;lang=ja">✦ AI ペット投稿</a>
+</p>
+
+---
+
+<a id="fishing"></a>
+
+## ⛵ 3D / 2D デスクトップ帆船釣り＆猫おやつ（`v5.1.9` 新機能）
+
+<a href="https://kurocat.org/ja/#fishing-demo" target="_blank" rel="noopener">
+  <img src="../fishing-demo-en.webp" alt="KuroCat v5.1.9 デスクトップ帆船釣りデモ：自動＆手動緑バー釣り・サーモン猫おやつ幸運バフ・隠しドロップ" width="100%" />
+</a>
+
+- **タイピングで釣り竿獲得**：**500 打鍵**ごとに 1 投分を自動チャージ。右クリックで **3D / 2D 帆船**に乗ってデスクトップへ出航！
+- **自動＆手動デュアルモード**：作業中の放置オート釣りと、長押しで緑バーを操る手動リールバトルの両方に対応。
+- **釣果を即おやつに＋隠しドロップ**：釣れた魚を **サーモン / ロブスター猫おやつ** にして食べさせると **次 3 投の幸運バフ** が発動。レアな隠しイースターエッグも待っています！
+
+<p align="center">
+  <strong>🎬 <a href="https://kurocat.org/media/fishing-v519-18s-en.mp4">18秒 1080P 60fps 音声付きデモ動画を見る →</a></strong> &nbsp;·&nbsp;
+  <a href="https://kurocat.org/ja/#fishing-demo">⛵ 公式サイトで見る</a>
+</p>
+
+---
+
 ## ✨ 主な特徴
 
 <img src="../features-3d-showcase-en.webp" alt="KuroCat 3D Highlights" width="100%" />
@@ -209,21 +209,21 @@ JSON 設定不要、Windows / macOS / Linux 共通。KuroCat はローカル **S
 
 <a id="download"></a>
 
-## 📥 クイックダウンロード（`v5.2.6`）
+## 📥 クイックダウンロード（`v5.2.7`）
 
-> ✨ **v5.2.6 ハイライト**：**オンラインおでかけ＆クロス OS マルチプレイ**（Windows / macOS / Linux / Kylin / UOS / LoongArch64 / Win7 間でリアルタイム交流、ブラインドボックスマッチング、猫タワー、同時タイピング、コミュニティスキン同期＆おやすみゼロ接続）· **3 種の協力ミニゲーム**（ペア釣り＋アトランティス水槽、ペア猫カフェラテアート、4K/6K ピアノ連弾＋9:16 戦績ポスター）· **3D/2D 猫じゃらし**、**ピアノプライバシーモード**（[#302](https://github.com/qianyiai/KuroCat/issues/302)）、**Agent Ask 確認吹き出し**（[#272](https://github.com/qianyiai/KuroCat/issues/272)）、**30 分静音ウィンドウ＆夜間ランプ回避**（[#310](https://github.com/qianyiai/KuroCat/issues/310)）、**macOS モノクロトレイアイコン**（[#304](https://github.com/qianyiai/KuroCat/issues/304)）· Linux 吹き出し膨張（[#306](https://github.com/qianyiai/KuroCat/pull/306)）、吹き出し切れ（[#312](https://github.com/qianyiai/KuroCat/issues/312)）、Safari/WebKitGTK 互換を修正 · デスクトップ全 15 パッケージ更新（Android は `v5.2.3` 継続）。
+> ✨ **v5.2.7 ハイライト**：**オープン技能 API v3.1 全面開放**（3D/2D ポーズ制御、透過クリックスルー `stage-overlay` [#278](https://github.com/qianyiai/KuroCat/issues/278)、カスタムカーソル道具＆ローカル開発ホットリロード）· **協力技能広場＆ふた猫五目並べ `KCS-DUAL-GOMOKU`**（[@YuanXia119](https://github.com/YuanXia119) [#323](https://github.com/qianyiai/KuroCat/pull/323) 共創：2D/3D 実キャラ顔＆腕の 1:1 着手アニメーション、未導入相手へのワンクリック導入招待）· **📱 Android `v5.2.7` 全面対応**（スキン広場インポート、クロス OS オンラインおでかけ、3D 猫カフェ、アラビア語対応、フローティング猫の開閉フリーズ＆白画面を根本修正）· Win11 26H2 非表示問題（[#324](https://github.com/qianyiai/KuroCat/issues/324)）と DeepSeek Harness プラグイン修正（[#307](https://github.com/qianyiai/KuroCat/issues/307)/[#319](https://github.com/qianyiai/KuroCat/pull/319)）を含め全 16 公式パッケージ更新。
 
 | プラットフォーム | パッケージ | サイズ | ダウンロード |
 | --- | --- | :---: | --- |
-| **🪟 Win 10/11** | x64 インストーラー (65%/98/108/Mac) | 6.75&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.6/KuroCat-5.2.6-x64-setup.exe) · [**kurocat.org**](https://kurocat.org/ja/#download) |
-| **🍎 macOS 10.15+** | M1–M4 &amp; Intel ユニバーサル DMG | 15.90&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.6/KuroCat-v5.2.6-macos-universal.dmg) · [**kurocat.org**](https://kurocat.org/releases/v5.2.6/KuroCat-v5.2.6-macos-universal.dmg) |
-| **🐧 Linux x64** | Ubuntu 22.04+ / Debian 12+ | 7.46&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**.deb**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.6/KuroCat-v5.2.6-linux-amd64.deb) · [**.AppImage**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.6/KuroCat-v5.2.6-linux-amd64.AppImage) · [**kurocat.org**](https://kurocat.org/ja/#linux-download) |
-| **🐧 Linux ARM64** | ARM64 / Raspberry Pi | 7.48&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**.deb**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.6/KuroCat-v5.2.6-linux-arm64.deb) · [**.AppImage**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.6/KuroCat-v5.2.6-linux-arm64.AppImage) · [**kurocat.org**](https://kurocat.org/ja/#linux-download) |
-| **💠 deepin** | deepin アプリストア / デスクトップ (x64 / ARM64 / LoongArch) | 7.46&nbsp;MB | **deepin ストアで `KuroCat` を検索** · [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**x64 .deb**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.6/KuroCat-v5.2.6-linux-amd64.deb) · [**ARM64 .deb**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.6/KuroCat-v5.2.6-linux-arm64.deb) · [**LoongArch .deb**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.6/KuroCat-v5.2.6-uos20-kylin-loongarch64.deb) |
-| **🐉 KylinOS V10** | GTK3 + WebKitGTK (GLIBC 2.28) | 5.42&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**x64 .deb**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.6/KuroCat-v5.2.6-kylin-v10-amd64.deb) · [**ARM64 .deb**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.6/KuroCat-v5.2.6-kylin-v10-arm64.deb) |
-| **🖥️ Win7 x64** | x64 ポータブル (WebView2 同梱) | 183.9&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.6/KuroCat-v5.2.6-win7-x64-portable.zip) · [**kurocat.org**](https://kurocat.org/releases/v5.2.6/KuroCat-v5.2.6-win7-x64-portable.zip) |
-| **🖥️ Win7 x86** | x86 ポータブル (WebView2 同梱) | 164.0&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.6/KuroCat-v5.2.6-win7-x86-portable.zip) · [**kurocat.org**](https://kurocat.org/releases/v5.2.6/KuroCat-v5.2.6-win7-x86-portable.zip) |
-| **📱 Android** | Android APK | 7.22&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.3/KuroCat-v5.2.3-android.apk) · [**kurocat.org**](https://kurocat.org/releases/v5.2.3/KuroCat-v5.2.3-android.apk) |
+| **🪟 Win 10/11** | x64 インストーラー (65%/98/108/Mac) | 7.10&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.7/KuroCat-5.2.7-x64-setup.exe) · [**kurocat.org**](https://kurocat.org/ja/#download) |
+| **🍎 macOS 10.15+** | M1–M4 &amp; Intel ユニバーサル DMG | 16.60&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.7/KuroCat-v5.2.7-macos-universal.dmg) · [**kurocat.org**](https://kurocat.org/releases/v5.2.7/KuroCat-v5.2.7-macos-universal.dmg) |
+| **🐧 Linux x64** | Ubuntu 22.04+ / Debian 12+ | 7.81&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**.deb**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.7/KuroCat-v5.2.7-linux-amd64.deb) · [**.AppImage**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.7/KuroCat-v5.2.7-linux-amd64.AppImage) · [**kurocat.org**](https://kurocat.org/ja/#linux-download) |
+| **🐧 Linux ARM64** | ARM64 / Raspberry Pi | 7.83&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**.deb**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.7/KuroCat-v5.2.7-linux-arm64.deb) · [**.AppImage**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.7/KuroCat-v5.2.7-linux-arm64.AppImage) · [**kurocat.org**](https://kurocat.org/ja/#linux-download) |
+| **💠 deepin** | deepin アプリストア / デスクトップ (x64 / ARM64 / LoongArch) | 7.81&nbsp;MB | **deepin ストアで `KuroCat` を検索** · [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**x64 .deb**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.7/KuroCat-v5.2.7-linux-amd64.deb) · [**ARM64 .deb**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.7/KuroCat-v5.2.7-linux-arm64.deb) · [**LoongArch .deb**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.7/KuroCat-v5.2.7-uos20-kylin-loongarch64.deb) |
+| **🐉 KylinOS V10** | GTK3 + WebKitGTK (GLIBC 2.28) | 5.75&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**x64 .deb**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.7/KuroCat-v5.2.7-kylin-v10-amd64.deb) · [**ARM64 .deb**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.7/KuroCat-v5.2.7-kylin-v10-arm64.deb) |
+| **🖥️ Win7 x64** | x64 ポータブル (WebView2 同梱) | 184.2&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.7/KuroCat-v5.2.7-win7-x64-portable.zip) · [**kurocat.org**](https://kurocat.org/releases/v5.2.7/KuroCat-v5.2.7-win7-x64-portable.zip) |
+| **🖥️ Win7 x86** | x86 ポータブル (WebView2 同梱) | 164.4&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.7/KuroCat-v5.2.7-win7-x86-portable.zip) · [**kurocat.org**](https://kurocat.org/releases/v5.2.7/KuroCat-v5.2.7-win7-x86-portable.zip) |
+| **📱 Android** | Android APK | 9.81&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.7/KuroCat-v5.2.7-android.apk) · [**kurocat.org**](https://kurocat.org/releases/v5.2.7/KuroCat-v5.2.7-android.apk) |
 
 **🍺 macOS Homebrew ワンライン導入**（推奨・隔離属性を自動解除するため手動 `xattr` 不要）：
 
@@ -334,7 +334,7 @@ npm run tauri:build
 - **🐳 大肥魚（クジラ娘）** 素材は MIT ライセンスの [PC2005-cloud/dsh-pet](https://github.com/PC2005-cloud/dsh-pet)（派生元 [QCYTSN/dsh-dafeiyu](https://github.com/QCYTSN/dsh-dafeiyu)）に基づいています（`src/assets/dafeiyu/LICENSE-MIT.txt`）。
 - **🎨 スキン広場コード貢献**：[KuroCat スキン広場](https://kurocat.org/skins/)およびワードローブ機能へのコード貢献をいただいた [@XunYeVicky](https://github.com/XunYeVicky) さんに心より感謝いたします（#242, #284 含む）。
 - **🛡️ セキュリティ謝辞**：セキュリティ上の課題を責任ある形で報告し、KuroCat の安全性向上にご協力いただいた [@orshih6](https://github.com/orshih6) 氏に心より感謝申し上げます。
-- **コントリビューター**：[@XYZliang](https://github.com/XYZliang), [@CandySunPlus](https://github.com/CandySunPlus) (#51), [@Jack-GPT](https://github.com/Jack-GPT) (#47, #64), [@Mangome](https://github.com/Mangome) (#67, #68), [@Zyred9](https://github.com/Zyred9) (#42, #48), [@bj-wangxiaoxiao](https://github.com/bj-wangxiaoxiao) (#65, #93), [@hacksmo](https://github.com/hacksmo) (#45), [@LiMuhua](https://github.com/LiMuhua) (#75), [@wte-81](https://github.com/wte-81) (#56, #83, #111), [@Perfect9s](https://github.com/Perfect9s) (#86, #180), [@oitsukiii](https://github.com/oitsukiii) (#123), [@hsm-lv](https://github.com/hsm-lv) (#141), [@Fav](https://github.com/Fav) (#237), [@XunYeVicky](https://github.com/XunYeVicky) (#242, #284, スキン広場), [@leebro7](https://github.com/leebro7) (#258, #306), [@Wenliang-CHEN](https://github.com/Wenliang-CHEN) (#267, #275), [@nmnhut0208](https://github.com/nmnhut0208) (#276), [@moamen-ui](https://github.com/moamen-ui) (#285, アラビア語 `ar-EG` ローカライズ), [@mizyukuatu](https://github.com/mizyukuatu) ([KuroCat-Skills#1](https://github.com/qianyiai/KuroCat-Skills/issues/1), `KCS-SALARY`), [@yushuaige](https://github.com/yushuaige) ([KuroCat-Skills#2](https://github.com/qianyiai/KuroCat-Skills/pull/2), `KCS-WATER-REMIND`, `KCS-POTTY-BUDDY`), [@Hxc0815](https://github.com/Hxc0815) ([KuroCat-Skills#3](https://github.com/qianyiai/KuroCat-Skills/pull/3), `KCS-WORK-COUNTDOWN`, `KCS-DAILY-NOTE`, `KCS-KURO-CALC`), [半夏](https://cnb.cool/banxia.abc) (`KCS-KEY-BADGES`, `KCS-TOMATO-CLOCK`, `KCS-SLACK-COUNTDOWN`, `KCS-TRAVEL-CAT`, `KCS-CAT-VITALS`, `KCS-WORD-TOWER`, `KCS-LUCKY-PAW`), **YuS.** (`KCS-HYDRATE`), [@nix18](https://github.com/nix18) ([KuroCat-Skills#6](https://github.com/qianyiai/KuroCat-Skills/pull/6), `KCS-STARLIGHT-PINBALL`, `KCS-SKYWEAVE-ISLES`), [@creamJelly](https://github.com/creamJelly) (`KCS-CAT-DIVINATION`, `KCS-CAT-RPS`), [@IIIDreamer](https://github.com/IIIDreamer) (`KCS-CAT-GACHA`), [@6htymnkz78-del](https://github.com/6htymnkz78-del) (`KCS-WOODEN-FISH`), [@THEHSY1](https://github.com/THEHSY1) (`KCS-CAT-RACING`), [@zhuaibai](https://github.com/zhuaibai) (`KCS-CAT-XMAS-TREE`), [@weisss](https://github.com/weisss) (`KCS-PAY-TICKER`), [@mawenshui](https://github.com/mawenshui) (`KCS-LIVE-SPEED`, `KCS-CAT-PROFILE`), **缥缈** (`KCS-CATCH-DUCK`, `KCS-DUCK-ASK`), **MM** (`KCS-CAT-GYM`), **佳佳** (`KCS-TYPING-MOUSE`), **伟大的Vinkt** (`KCS-CLOCK-OUT`), **桃子** (`KCS-FIDGET-SPINNER`), **CJP** (`KCS-CAT-AQUARIUM`), **珊迪** (`KCS-CAT-MEMO`), **不喝百事** (`KCS-TOILET-SLACK`), **鸽鸽** (`KCS-CAT-COOK`), **长弓玄** (`KCS-MIMI-GARDEN`), **IOoOI** (`KCS-CAT-FARM`), **你好** (`KCS-LUCK-DRAW`), **Loran** (`KCS-IDLE-CAT-QUEST`), **桃桃** (`KCS-FISH-POND`), **野渡** (`KCS-CAT-BILLIARDS`, `KCS-CAT-GOMOKU`), **此间无六耳** (`KCS-CAT-NOTES`), **bbbbbbo** (`KCS-PIXEL-BREAKER`), **情歌** (`KCS-SMOKE-LOG`), **窗边栗子** (`KCS-CAT-BIANZHONG`), **狼人** (`KCS-KITTY-MEMO`), **无限进化** (`KCS-CAT-BAND`), **牛马** (`KCS-SALARY-TICKER`), **小蛤蟆** (`KCS-CYBER-WOODEN-FISH`), [@851682852](https://github.com/851682852) ([KuroCat-Skills#33](https://github.com/qianyiai/KuroCat-Skills/pull/33), `KCS-BI-WEEK-CALC`) の皆様に感謝いたします。
+- **コントリビューター**：[@XYZliang](https://github.com/XYZliang), [@CandySunPlus](https://github.com/CandySunPlus) (#51), [@Jack-GPT](https://github.com/Jack-GPT) (#47, #64), [@Mangome](https://github.com/Mangome) (#67, #68), [@Zyred9](https://github.com/Zyred9) (#42, #48), [@bj-wangxiaoxiao](https://github.com/bj-wangxiaoxiao) (#65, #93), [@hacksmo](https://github.com/hacksmo) (#45), [@LiMuhua](https://github.com/LiMuhua) (#75), [@wte-81](https://github.com/wte-81) (#56, #83, #111), [@Perfect9s](https://github.com/Perfect9s) (#86, #180), [@oitsukiii](https://github.com/oitsukiii) (#123), [@hsm-lv](https://github.com/hsm-lv) (#141), [@Fav](https://github.com/Fav) (#237), [@XunYeVicky](https://github.com/XunYeVicky) (#242, #284, スキン広場), [@leebro7](https://github.com/leebro7) (#258, #306), [@Wenliang-CHEN](https://github.com/Wenliang-CHEN) (#267, #275, #319), [@nmnhut0208](https://github.com/nmnhut0208) (#276), [@moamen-ui](https://github.com/moamen-ui) (#285, アラビア語 `ar-EG` ローカライズ), [@mizyukuatu](https://github.com/mizyukuatu) ([KuroCat-Skills#1](https://github.com/qianyiai/KuroCat-Skills/issues/1), `KCS-SALARY`), [@yushuaige](https://github.com/yushuaige) ([KuroCat-Skills#2](https://github.com/qianyiai/KuroCat-Skills/pull/2), `KCS-WATER-REMIND`, `KCS-POTTY-BUDDY`), [@Hxc0815](https://github.com/Hxc0815) ([KuroCat-Skills#3](https://github.com/qianyiai/KuroCat-Skills/pull/3), `KCS-WORK-COUNTDOWN`, `KCS-DAILY-NOTE`, `KCS-KURO-CALC`), [半夏](https://cnb.cool/banxia.abc) (`KCS-KEY-BADGES`, `KCS-TOMATO-CLOCK`, `KCS-SLACK-COUNTDOWN`, `KCS-TRAVEL-CAT`, `KCS-CAT-VITALS`, `KCS-WORD-TOWER`, `KCS-LUCKY-PAW`), **YuS.** (`KCS-HYDRATE`), [@nix18](https://github.com/nix18) ([KuroCat-Skills#6](https://github.com/qianyiai/KuroCat-Skills/pull/6), `KCS-STARLIGHT-PINBALL`, `KCS-SKYWEAVE-ISLES`), [@creamJelly](https://github.com/creamJelly) (`KCS-CAT-DIVINATION`, `KCS-CAT-RPS`), [@IIIDreamer](https://github.com/IIIDreamer) (`KCS-CAT-GACHA`), [@6htymnkz78-del](https://github.com/6htymnkz78-del) (`KCS-WOODEN-FISH`), [@THEHSY1](https://github.com/THEHSY1) (`KCS-CAT-RACING`), [@zhuaibai](https://github.com/zhuaibai) (`KCS-CAT-XMAS-TREE`), [@weisss](https://github.com/weisss) (`KCS-PAY-TICKER`), [@mawenshui](https://github.com/mawenshui) (`KCS-LIVE-SPEED`, `KCS-CAT-PROFILE`), **缥缈** (`KCS-CATCH-DUCK`, `KCS-DUCK-ASK`), **MM** (`KCS-CAT-GYM`), **佳佳** (`KCS-TYPING-MOUSE`), **伟大的Vinkt** (`KCS-CLOCK-OUT`), **桃子** (`KCS-FIDGET-SPINNER`), **CJP** (`KCS-CAT-AQUARIUM`), **珊迪** (`KCS-CAT-MEMO`), **不喝百事** (`KCS-TOILET-SLACK`), **鸽鸽** (`KCS-CAT-COOK`), **长弓玄** (`KCS-MIMI-GARDEN`), **IOoOI** (`KCS-CAT-FARM`), **你好** (`KCS-LUCK-DRAW`), **Loran** (`KCS-IDLE-CAT-QUEST`), **桃桃** (`KCS-FISH-POND`), **野渡** (`KCS-CAT-BILLIARDS`, `KCS-CAT-GOMOKU`), **此间无六耳** (`KCS-CAT-NOTES`), **bbbbbbo** (`KCS-PIXEL-BREAKER`), **情歌** (`KCS-SMOKE-LOG`), **窗边栗子** (`KCS-CAT-BIANZHONG`), **狼人** (`KCS-KITTY-MEMO`), **无限进化** (`KCS-CAT-BAND`), **牛马** (`KCS-SALARY-TICKER`), **小蛤蟆** (`KCS-CYBER-WOODEN-FISH`), [@851682852](https://github.com/851682852) ([KuroCat-Skills#33](https://github.com/qianyiai/KuroCat-Skills/pull/33), `KCS-BI-WEEK-CALC`), [@YuanXia119](https://github.com/YuanXia119) (#323, `KCS-DUAL-GOMOKU` / [KuroCat-Skills#71](https://github.com/qianyiai/KuroCat-Skills/pull/71) `KCS-MEOW-JINHUA`), [@lvboy1](https://github.com/lvboy1) & **阿洋** ([KuroCat-Skills#36](https://github.com/qianyiai/KuroCat-Skills/issues/36) / [CNB#67](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/67), `KCS-DUAL-SKETCH`), **又一冬** ([CNB PR #73](https://cnb.cool/kurocat/KuroCat-Skills/-/pulls/73), `KCS-DUAL-BILLIARDS`), [@jinhuizi0308-tech](https://github.com/jinhuizi0308-tech) ([KuroCat-Skills#43](https://github.com/qianyiai/KuroCat-Skills/issues/43), `KCS-CAT-2048`), **鹿台阁 (Tohru)** ([CNB Issue #75](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/75), `KCS-DUAL-XIANGQI`), **派小星** ([CNB PR #84](https://cnb.cool/kurocat/KuroCat-Skills/-/pulls/84), `KCS-DUAL-CHESS`), **电子芝士 (ZekeLin)** ([CNB Issue #99](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/99), `KCS-MEOW-FRENCH`), **小曲** ([CNB Issue #87](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/87), `KCS-SNOWMAN-GUARD`), **百里** ([CNB Issue #93](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/93), `KCS-DUAL-JUNGLE`), [@DPurple](https://github.com/DPurple) (#338 HD DaFeiYu), [@liran7318-afk](https://github.com/liran7318-afk) (#349, #352 Windows topmost), [@shinj915](https://github.com/shinj915) (#353 Korean i18n, #354 GLB 3D calibration), [@dev-stewie](https://github.com/dev-stewie) (3D GLB adapter feedback & `KC3D-V5B3FB`) の皆様に感謝いたします。
 
 ---
 

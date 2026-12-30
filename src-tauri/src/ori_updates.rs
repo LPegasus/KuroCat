@@ -78,6 +78,7 @@ pub(super) fn check(background: bool) -> Result<UpdateInfo, String> {
         if background { "12" } else { "9" },
         false,
         None,
+        None,
     )?;
     let rel = serde_json::from_str(&json).map_err(|e| format!("无法解析 Ori 发行信息 {e}"))?;
     let info = from_release(&rel, VERSION, super::detect_install_kind())?;
