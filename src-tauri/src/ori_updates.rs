@@ -3,7 +3,7 @@
 use super::{GhRelease, UpdateInfo};
 
 pub(crate) const ENABLED: bool = cfg!(any(windows, target_os = "macos"));
-pub(super) const VERSION: &str = concat!(env!("CARGO_PKG_VERSION"), ".2");
+pub(super) const VERSION: &str = concat!(env!("CARGO_PKG_VERSION"), ".3");
 pub(crate) const RELEASES: &str = "https://github.com/LPegasus/KuroCat/releases/";
 pub(crate) const LATEST: &str = "https://github.com/LPegasus/KuroCat/releases/latest";
 const API: &str = "https://api.github.com/repos/LPegasus/KuroCat/releases/latest";
