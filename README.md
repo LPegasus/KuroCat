@@ -1,6 +1,6 @@
 > **奥利 Ori 版 · 非官方 Fork**　[下载 Windows / macOS 版](https://github.com/LPegasus/KuroCat/releases/latest) · [安装和切换说明](./ori/README.md) · [内置皮肤](./ori/skins)
 >
-> 首次启动自动添加奥利 2D 和 3D。全新配置默认显示 3D，已有配置可右击桌宠，在「外观 → 我的领养」中切换。下方上游项目的官方下载链接不含奥利。
+> 当前源码构建首次启动自动添加奥利 2D、2D 新年红衣和 3D。全新配置默认显示 3D，已有配置可右击桌宠，在「外观 → 我的领养」中切换。下方上游项目的官方下载链接不含奥利。
 
 <div align="center">
   <img src="docs/kurocat-icon.png" alt="KuroCat" width="64" height="64" />

@@ -14,6 +14,15 @@ const { getKeyboardLayout } = await vite.ssrLoadModule('/src/keyboardLayout.ts')
 const { OriRig2D } = await vite.ssrLoadModule('/src/ori/2d/rig.ts');
 const { OriFinger2D } = await vite.ssrLoadModule('/src/ori/2d/paws.ts');
 
+const { isOri, isOri2d, isOri3d } = await vite.ssrLoadModule('/src/ori/identity.ts');
+
+test('the New Year skin uses Ori 2D interactions and shift scenes', () => {
+  for (const id of ['ori-new-year-2d', 'ori-devon-rex-2d', 'oli-devon-rex-2d']) {
+    assert.ok(isOri(id) && isOri2d(id) && !isOri3d(id));
+  }
+  assert.ok(!isOri2d('ori-devon-rex-3d') && !isOri2d('other-2d'));
+});
+
 function keyboard(id = '108') {
   return {
     now: 60, layout: getKeyboardLayout(id), tilt: .08, yOffset: 2,

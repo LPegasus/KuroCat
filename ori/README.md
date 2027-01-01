@@ -1,6 +1,6 @@
 # 奥利 Ori · KuroCat 桌面版
 
-这个非官方分支基于 [KuroCat v5.2.7](https://github.com/qianyiai/KuroCat/releases/tag/v5.2.7)，内置奥利 2D 和 3D。两份[完整皮肤包](skins)及相关测试都在仓库里。安装时无需额外下载模型、复制 JSON 或安装 Blender。
+这个非官方分支基于 [KuroCat v5.2.7](https://github.com/qianyiai/KuroCat/releases/tag/v5.2.7)，内置奥利 2D、2D 新年红衣和 3D。三份[完整皮肤包](skins)及相关测试都在仓库里。安装时无需额外下载模型、复制 JSON 或安装 Blender。
 
 ## 安装与切换
 
@@ -8,8 +8,10 @@
 
 1. 如果电脑上已有 KuroCat，先从系统托盘或菜单栏完全退出。定制版和原版共用同一份用户配置，建议分开存放程序。
 2. Windows x64 解压 ZIP 后运行 `KuroCat.exe`。macOS 打开通用版 DMG，将 `KuroCat.app` 拖到一个单独的文件夹再启动。Windows 便携版未经代码签名，Mac 版使用临时签名，未经 Apple 公证。Mac 跨应用感应键鼠可能需要授予辅助功能与输入监控权限。
-3. 全新配置默认选中「奥利 Ori · 3D」。已有配置保留当前猫和配饰。右击桌宠，进入「外观 → 我的领养」选择 2D 或 3D。之前导入的同款可能仍显示为「奥利 · 2D」或「奥利 · 3D」。
-4. 两个版本都支持逐键落爪、拖拽晃晕和换班拌嘴。3D 额外支持跟随指针抬头、耳朵补偿和舔鼻。Windows 还可以复制两份程序，分别命名为 `Ori2D.exe` 和 `Ori3D.exe`，用这两个入口启动和切换。
+3. 全新配置默认选中「奥利 Ori · 3D」。已有配置保留当前猫和配饰。右击桌宠，进入「外观 → 我的领养」选择原版 2D、「奥利 Ori · 新年红衣」或 3D。之前导入的同款可能仍显示为「奥利 · 2D」或「奥利 · 3D」。
+4. 三套皮肤都支持逐键落爪、拖拽晃晕和换班拌嘴。3D 额外支持跟随指针抬头、耳朵补偿和舔鼻。Windows 还可以将程序副本命名为 `Ori2D.exe`、`OriNewYear.exe` 和 `Ori3D.exe`，分别启动原版 2D、新年红衣和 3D。
+
+新年红衣是独立的 [2D 皮肤包](skins/Ori-NewYear-2D.kurocat.json)，与原版共用动作。Ori 5.2.7.3 及更早的程序可以单独导入新皮肤，但只有包含新年版支持的构建才会为它启用奥利专属动作。
 
 首次运行会在当前配置的衣橱中补齐缺少的版本。旧皮肤 ID 和旧启动器名称仍然受支持。程序尊重后续的手动删除。如果需要恢复，在退出后将 [skins](skins) 中相应的 JSON 放入下方目录并重新启动。文件直接放在该目录下，成功导入后会带有 `.imported` 后缀。
 
@@ -29,7 +31,7 @@
 | 目录 | 职责 |
 | --- | --- |
 | [src/ori](../src/ori) | 皮肤识别、2D 落点、3D 反向运动学和表情、换班舞台 |
-| [src-tauri/src/ori.rs](../src-tauri/src/ori.rs) | 在编译时嵌入两份皮肤，调用原有导入逻辑，每个配置单独记录安装状态 |
+| [src-tauri/src/ori.rs](../src-tauri/src/ori.rs) | 在编译时嵌入三份皮肤，调用原有导入逻辑，每个配置单独记录安装状态 |
 | [src-tauri/src/ori_windows.rs](../src-tauri/src/ori_windows.rs) | Windows 选用的启动别名和进程间切换 |
 | [ori/tests](tests) | 资源、落键及动作回归测试 |
 | [ori-build.yml](../.github/workflows/ori-build.yml) | Windows 便携版和 Mac 通用版的构建、架构和签名校验 |

@@ -5,35 +5,46 @@ use std::{fs, io::ErrorKind, path::Path};
 
 struct Pack {
     id: &'static str,
-    legacy: &'static str,
+    legacy: Option<&'static str>,
+    marker: &'static str,
     code: &'static str,
     mode: &'static str,
     bytes: &'static [u8],
 }
 
-const PACKS: [Pack; 2] = [
+const PACKS: [Pack; 3] = [
     Pack {
         id: "ori-devon-rex-2d",
-        legacy: "oli-devon-rex-2d",
+        legacy: Some("oli-devon-rex-2d"),
+        marker: ".ori-2d-installed",
         code: "KC2D-ORIREX",
         mode: "2d",
         bytes: include_bytes!("../../ori/skins/Ori-2D.kurocat.json"),
     },
     Pack {
         id: "ori-devon-rex-3d",
-        legacy: "oli-devon-rex-3d",
+        legacy: Some("oli-devon-rex-3d"),
+        marker: ".ori-3d-installed",
         code: "KC3D-ORIREX",
         mode: "3d",
         bytes: include_bytes!("../../ori/skins/Ori-3D.kurocat.json"),
+    },
+    Pack {
+        id: "ori-new-year-2d",
+        legacy: None,
+        marker: ".ori-new-year-2d-installed",
+        code: "KC2D-ORINYR",
+        mode: "2d",
+        bytes: include_bytes!("../../ori/skins/Ori-NewYear-2D.kurocat.json"),
     },
 ];
 
 #[cfg(windows)]
 pub(super) fn existing_id(w: &wardrobe::WardrobeState, id: &'static str) -> &'static str {
-    if let Some(pack) = PACKS.iter().find(|p| p.id == id) {
+    if let Some(legacy) = PACKS.iter().find(|p| p.id == id).and_then(|p| p.legacy) {
         let has = |key: &str| w.imported_skins.iter().any(|s| s.id == key);
-        if !has(id) && has(pack.legacy) {
-            return pack.legacy;
+        if !has(id) && has(legacy) {
+            return legacy;
         }
     }
     id
@@ -54,7 +65,7 @@ pub(super) fn install_bundled_skins(
     first_run: bool,
 ) -> bool {
     let dir = config::app_data_dir();
-    let marker = |p: &Pack| dir.join(format!(".ori-{}-installed", p.mode));
+    let marker = |p: &Pack| dir.join(p.marker);
     if PACKS.iter().all(|p| marker(p).is_file()) {
         return false;
     }
@@ -77,10 +88,12 @@ pub(super) fn install_bundled_skins(
         // Local imports take precedence, including the previous IDs and any
         // user-defined skin occupying a matching short code.
         let occupied = wardrobe.imported_skins.iter().any(|skin| {
-            skin.id == pack.id || skin.id == pack.legacy || skin.short_code == pack.code
-        }) || [pack.id, pack.legacy].iter().any(|id| {
-            cats::cat_exists(id) || wardrobe::skin_assets_path(id).exists()
-        });
+            skin.id == pack.id
+                || Some(skin.id.as_str()) == pack.legacy
+                || skin.short_code == pack.code
+        }) || std::iter::once(pack.id)
+            .chain(pack.legacy)
+            .any(|id| cats::cat_exists(id) || wardrobe::skin_assets_path(id).exists());
         if !occupied {
             let Ok(payload) = serde_json::from_slice::<serde_json::Value>(pack.bytes) else {
                 eprintln!("[Ori] Invalid embedded package {}", pack.id);
@@ -103,7 +116,7 @@ pub(super) fn install_bundled_skins(
                 }
             }
         }
-        // Separate per-profile markers respect later deletion of either skin.
+        // Separate per-profile markers respect later deletion of individual skins.
         if let Err(error) = config::write_file_safely(&done, b"1") {
             eprintln!("[Ori] Cannot mark {} as installed: {error}", pack.id);
         }

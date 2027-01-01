@@ -2,13 +2,18 @@
 //! KuroCat entry point uses the upstream single-instance and startup code.
 use super::*;
 
-const ORI_PRESETS: [(&str, &str); 2] = [("ori-devon-rex-2d", "2d"), ("ori-devon-rex-3d", "3d")];
+const ORI_PRESETS: [(&str, &str); 3] = [
+    ("ori-devon-rex-2d", "2d"),
+    ("ori-devon-rex-3d", "3d"),
+    ("ori-new-year-2d", "2d"),
+];
 
 pub(super) fn ori_launcher() -> Option<(&'static str, &'static str)> {
     let exe = std::env::current_exe().ok()?;
     match exe.file_name()?.to_str()?.to_ascii_lowercase().as_str() {
         "ori2d.exe" | "oli2d.exe" => Some(ORI_PRESETS[0]),
         "ori3d.exe" | "oli3d.exe" => Some(ORI_PRESETS[1]),
+        "orinewyear.exe" => Some(ORI_PRESETS[2]),
         _ => None,
     }
 }

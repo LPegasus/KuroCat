@@ -8,14 +8,22 @@ function embedded(value, type) {
   return Buffer.from(value.slice(prefix.length), 'base64');
 }
 
-for (const dimension of ['2D', '3D']) {
-  test('Ori ' + dimension + ' is self-contained and matches its renderer', () => {
-    const file = new URL('../skins/Ori-' + dimension + '.kurocat.json', import.meta.url);
-    const pack = JSON.parse(readFileSync(file, 'utf8'));
+function loadPack(name) {
+  const file = new URL('../skins/Ori-' + name + '.kurocat.json', import.meta.url);
+  return JSON.parse(readFileSync(file, 'utf8'));
+}
+
+for (const [name, dimension, id, code] of [
+  ['2D', '2D', 'ori-devon-rex-2d', 'KC2D-ORIREX'],
+  ['3D', '3D', 'ori-devon-rex-3d', 'KC3D-ORIREX'],
+  ['NewYear-2D', '2D', 'ori-new-year-2d', 'KC2D-ORINYR'],
+]) {
+  test('Ori ' + name + ' is self-contained and matches its renderer', () => {
+    const pack = loadPack(name);
     assert.equal(pack.kind, 'kurocat_skin_package');
-    assert.equal(pack.id, 'ori-devon-rex-' + dimension.toLowerCase());
+    assert.equal(pack.id, id);
     assert.equal(pack.id, pack.skin.id);
-    assert.equal(pack.shortCode, 'KC' + dimension + '-ORIREX');
+    assert.equal(pack.shortCode, code);
     assert.equal(pack.preferredMode, dimension.toLowerCase());
     assert.equal(pack.title, pack.skin.name);
     assert.match(pack.title, /Ori/);
@@ -42,3 +50,20 @@ for (const dimension of ['2D', '3D']) {
     }
   });
 }
+
+test('New Year keeps the original rig, tail and expressions with its own clothed layers', () => {
+  const original = loadPack('2D'), festive = loadPack('NewYear-2D');
+  const {layers, ...rig} = festive.sprite2d;
+  const {layers: plain, ...originalRig} = original.sprite2d;
+  assert.deepEqual(rig, originalRig);
+  assert.notEqual(festive.thumbnail, original.thumbnail);
+  for (const [key, {assetId, dataUrl, ...placement}] of Object.entries(plain)) {
+    const {assetId: nextId, dataUrl: nextUrl, ...nextPlacement} = layers[key];
+    assert.deepEqual(nextPlacement, placement, key);
+    if (['base', 'overlay', 'leftPaw', 'rightPaw', 'leftPawMouse'].includes(key)) {
+      assert.ok(nextUrl !== dataUrl && nextId !== assetId, key);
+    } else {
+      assert.ok(nextUrl === dataUrl, key);
+    }
+  }
+});
